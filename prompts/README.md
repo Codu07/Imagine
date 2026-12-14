@@ -2,7 +2,9 @@
 
 桌面 Pi Agent 使用 `writing-agent-desktop.md` 定义角色、写作规则与工具使用方式，由 `src/main/agent/writing-resources.mjs` 加载。移动端继续使用 `writing-agent.md` 及原有六个工具。
 
-写作模板保留且只保留一个 `{{WORK_METADATA}}` 占位符，运行时替换为仅含作品名的 JSON。当前文件路径保存在每条用户消息的 `system_reminder`，不会自动附加正文或章节目录。桌面工具 schema 来自 Pi 的 `read`、`bash`、`edit`、`write`。`bash-desktop.md` 提供目录浏览、文件查找和文本检索的说明与示例，由桌面端追加到 Pi 原生 `bash` 工具的 `description` 中。
+写作模板中的 `{{WORK_METADATA}}` 在运行时替换为仅含作品名的 JSON。当前文件路径保存在每条用户消息的 `system_reminder`，不会自动附加正文或章节目录。
+
+桌面端根据当前操作系统填充 `{{OS}}`、`{{SHELL}}` 和 `{{SHELL_TOOL}}`，并注册对应的 Pi 原生命令工具。Windows 使用 `powershell`，示例来自 `powershell-desktop.md`。macOS 和 Linux 使用 `bash`，示例来自 `bash-desktop.md`。示例追加到命令工具的 `description` 中。三个平台均提供 `read`、`edit` 和 `write`。
 
 作品根目录可放置 UTF-8 文本文件 `style.md`。Pi 对话首次发送时读取完整内容并保存为会话快照；文件缺失或只有空白时不追加。后续消息、继续执行、编辑重发和重启均使用该快照，修改文件后新建对话使用新版。权威快照保存在 Pi JSONL 的 `imagine.style` 条目，SQLite 保存其缓存。草稿上下文估算不会提前固定快照。
 

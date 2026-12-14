@@ -2,16 +2,14 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
-const { Store } = require('../src/main/store.cjs');
+const { desktopWorkspace } = require('./contracts/desktop-fixture.cjs');
 const { Service } = require('../src/main/service.cjs');
 
 function fixture(t) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'imagine-session-delete-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const store = new Store(path.join(dir, 'data'));
-  return { dir, store, id: store.state.novels[0].id, service: new Service(store, {}) };
+  const { dir, openStore } = desktopWorkspace(t, 'session-delete');
+  const store = openStore(path.join(dir, 'data'));
+  return { dir, store, openStore, id: store.state.novels[0].id, service: new Service(store, {}) };
 }
 const reply = text => ({ text, calls: [], assistantMessage: { role: 'assistant', content: text } });
 function message(store, novelId, sessionId, extra = {}) {
@@ -44,13 +42,13 @@ test('deletion removes only target conversation and branches; files and other se
   assert.deepEqual(after.documents, before.documents);
   assert.deepEqual(after.history, before.history);
   assert.equal(f.store.projects.read(id, '正文/保留.md'), '已经写入的故事');
-  assert.deepEqual(new Store(path.join(f.dir, 'data')).getBook(id), after);
+  assert.deepEqual(f.openStore(path.join(f.dir, 'data')).getBook(id), after);
   const root = f.store.projects.root(id);
   const { StateDatabase } = require('../src/main/state-database.cjs');
   const database = new StateDatabase(path.join(root, '.imagine/project.sqlite'));
   const metadata = { book: database.load().novels[0] }; database.close();
   assert.deepEqual(metadata.book.sessions, after.sessions);
-  const reopened = new Store(path.join(f.dir, 'reopened'));
+  const reopened = f.openStore(path.join(f.dir, 'reopened'));
   assert.equal(reopened.openProject(root), id);
   assert.deepEqual(reopened.getBook(id).messages, after.messages);
   assert.equal(reopened.projects.read(id, '正文/保留.md'), '已经写入的故事');

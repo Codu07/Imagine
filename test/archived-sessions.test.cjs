@@ -2,15 +2,14 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
-const { Store } = require('../src/main/store.cjs');
+const { desktopWorkspace } = require('./contracts/desktop-fixture.cjs');
 const { Service } = require('../src/main/service.cjs');
 const { StateDatabase } = require('../src/main/state-database.cjs');
 const { initialState } = require('../src/shared/domain.cjs');
 
 function fixture(t, { sqlite = false, missingSessions = false, running = false } = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'imagine-archive-'));
+  const { dir, openStore } = desktopWorkspace(t, 'archive');
   const state = initialState(), b = state.novels[0], sessionId = b.activeSessionId;
   b.sessions.push({ id: 'explicit-legacy', engine: 'legacy', title: '空旧对话', createdAt: b.createdAt });
   b.messages = [{ id: 'old-user', sessionId, role: 'user', text: '旧任务原文', status: running ? 'running' : 'failed', error: '旧任务失败', timestamp: b.createdAt },
@@ -21,10 +20,8 @@ function fixture(t, { sqlite = false, missingSessions = false, running = false }
   if (missingSessions) { delete b.sessions; delete b.activeSessionId; for (const m of b.messages) delete m.sessionId; for (const r of b.agentRuns) delete r.sessionId; }
   if (sqlite) { const database = new StateDatabase(path.join(dir, 'library.sqlite')); database.commit(state); database.close(); }
   else fs.writeFileSync(path.join(dir, 'library.json'), JSON.stringify(state));
-  const store = new Store(dir), service = new Service(store, { available: () => true });
-  const f = { dir, store, service, source: b, novelId: b.id, sessionId: store.activeSession(b.id) };
-  t.after(() => { f.store.close(); fs.rmSync(dir, { recursive: true, force: true }); });
-  return f;
+  const store = openStore(), service = new Service(store, { available: () => true });
+  return { openStore, dir, store, service, source: b, novelId: b.id, sessionId: store.activeSession(b.id) };
 }
 
 for (const sqlite of [false, true]) test(`${sqlite ? 'SQLite' : 'JSON'} legacy chats are durably archived without losing messages, tool details or versions`, t => {
@@ -43,7 +40,7 @@ for (const sqlite of [false, true]) test(`${sqlite ? 'SQLite' : 'JSON'} legacy c
   assert.equal(f.store.database.formatVersion, 2);
   const backup = new StateDatabase(path.join(f.dir, 'library.sqlite.pre-pi.bak'), { readOnly: true });
   assert.equal(backup.formatVersion, 1); assert.equal(backup.load().novels[0].sessions[0].archivedAt, undefined); backup.close();
-  f.store.close(); f.store = new Store(f.dir);
+  f.store.close(); f.store = f.openStore();
   assert.deepEqual(f.store.getBook(novelId).sessions, b.sessions);
   assert.equal(f.store.activeSession(novelId), sessionId);
 });
@@ -99,7 +96,7 @@ test('old project imports and full backup restores stay read-only; plain folders
   fs.mkdirSync(path.join(folder, '.imagine'), { recursive: true });
   fs.writeFileSync(path.join(folder, '.imagine/project.json'), JSON.stringify({ version: 1, book: f.source }));
   for (const d of f.source.documents) { const file = path.join(folder, d.path); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, d.content); }
-  const other = new Store(path.join(f.dir, 'other')); t.after(() => other.close());
+  const other = f.openStore(path.join(f.dir, 'other'));
   const novelId = other.openProject(folder), service = new Service(other, { available: () => true });
   assert.ok(service.state({ novelId }).novels.find(b => b.id === novelId).sessions.every(s => s.readOnly));
   assert.throws(() => service.start({ novelId, text: '拒绝执行' }), /已封存/);
@@ -108,7 +105,7 @@ test('old project imports and full backup restores stay read-only; plain folders
   for (const [name, bytes] of Object.entries(unzipSync(projectBackup(service, novelId)))) {
     const file = path.join(restoredFolder, name); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, bytes);
   }
-  const restored = new Store(path.join(f.dir, 'restored-data')); t.after(() => restored.close());
+  const restored = f.openStore(path.join(f.dir, 'restored-data'));
   const restoredId = restored.openProject(restoredFolder);
   assert.deepEqual(restored.getBook(restoredId).sessions, other.getBook(novelId).sessions);
   assert.throws(() => restored.startMessage({ novelId: restoredId, text: '不能解除封存' }), /已封存/);

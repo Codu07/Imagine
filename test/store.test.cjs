@@ -1,10 +1,16 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
-const { Store } = require('../src/main/store.cjs');
-function fixture(t) { const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'imagine-files-')); t.after(() => fs.rmSync(dir, { recursive: true, force: true })); const store = new Store(dir); const book = store.getBook(store.state.novels[0].id); const messageId = store.startMessage({ novelId: book.id, text: '修改', runId: 'test' }); store.initRun(book.id, messageId, 'openai', [{ role: 'user', content: '修改' }]); return { store, dir, book, messageId }; }
+const { desktopWorkspace, linkDirectory } = require('./contracts/desktop-fixture.cjs');
+function fixture(t) {
+  const { dir, openStore } = desktopWorkspace(t, 'files');
+  const store = openStore();
+  const book = store.getBook(store.state.novels[0].id);
+  const messageId = store.startMessage({ novelId: book.id, text: '修改', runId: 'test' });
+  store.initRun(book.id, messageId, 'openai', [{ role: 'user', content: '修改' }]);
+  return { store, dir, openStore, book, messageId };
+}
 let serial = 0;
 function invoke(f, name, input, observed = f.store.getBook(f.book.id).documents, id = 'call-' + ++serial) { return f.store.executeTool(f.book.id, f.messageId, { id, name, arguments: JSON.stringify(input) }, observed); }
 test('Write creates directories and overwrites physical files; Edit matches exactly and Read returns current content', t => {
@@ -27,7 +33,7 @@ test('sandbox denies traversal, absolute paths, case collisions and symlinks', t
   invoke(f, 'Write', { file_path: 'Notes/A.md', content: 'ok' });
   assert.equal(invoke(f, 'Write', { file_path: 'notes/A.md', content: 'bad' }).success, false);
   const outside = path.join(f.dir, 'outside'); fs.mkdirSync(outside); fs.writeFileSync(path.join(outside, 'secret'), 'private');
-  fs.symlinkSync(outside, path.join(f.dir, 'projects', f.book.id, 'link'));
+  linkDirectory(outside, path.join(f.dir, 'projects', f.book.id, 'link'));
   assert.equal(invoke(f, 'Read', { file_path: 'link/secret' }).success, false);
   assert.equal(invoke(f, 'Write', { file_path: 'link/secret', content: 'bad' }).success, false);
   assert.equal(fs.readFileSync(path.join(outside, 'secret'), 'utf8'), 'private');
@@ -41,7 +47,7 @@ test('receipt is idempotent and edits to different documents persist without sna
   assert.deepEqual(f.store.getBook(f.book.id).history, []);
   invoke(f, 'Write', { file_path: other.path, content: '其他文档' });
   assert.equal(f.store.projects.read(f.book.id, doc.path), 'changed'); assert.equal(f.store.projects.read(f.book.id, other.path), '其他文档');
-  const reopened = new Store(f.dir); assert.equal(reopened.getRun(f.book.id, f.messageId).receipts['same-id'].success, true);
+  const reopened = f.openStore(); assert.equal(reopened.getRun(f.book.id, f.messageId).receipts['same-id'].success, true);
 });
 test('stale writes are rejected; Read imports external edits and allows recovery', t => {
   const f = fixture(t), doc = f.book.documents[0];
@@ -60,9 +66,9 @@ test('crash journal restores uncommitted files and replays committed files', t =
   const f = fixture(t), doc = f.book.documents[0];
   const journal = { id: 'transaction', files: [{ novelId: f.book.id, path: doc.path, before: doc.content, after: 'new' }] };
   fs.writeFileSync(f.store.journal, JSON.stringify(journal)); f.store.projects.write(f.book.id, doc.path, 'new');
-  const recovered = new Store(f.dir); assert.equal(recovered.projects.read(f.book.id, doc.path), doc.content);
+  const recovered = f.openStore(); assert.equal(recovered.projects.read(f.book.id, doc.path), doc.content);
   const state = recovered.state; state.fileCommit = journal.id; state.novels[0].documents[0].content = 'new'; recovered.persist(state);
-  fs.writeFileSync(recovered.journal, JSON.stringify(journal)); const committed = new Store(f.dir); assert.equal(committed.projects.read(f.book.id, doc.path), 'new');
+  fs.writeFileSync(recovered.journal, JSON.stringify(journal)); const committed = f.openStore(); assert.equal(committed.projects.read(f.book.id, doc.path), 'new');
 });
 test('desktop chapter creation, manual edits and external updates skip history and invalidate stale editors', t => {
   const f = fixture(t), novelId = f.book.id;
@@ -85,7 +91,7 @@ test('v0.1 JSON data migrates without losing messages, keys, versions or documen
   old.providers = [{ id: 'p', name: 'model', encryptedKey: 'cipher' }];
   f.store.close(); fs.rmSync(path.join(f.dir, 'library.sqlite'));
   fs.rmSync(path.join(f.dir, 'projects'), { recursive: true }); fs.writeFileSync(f.store.file, JSON.stringify(old));
-  const reopened = new Store(f.dir); const b = reopened.getBook(f.book.id);
+  const reopened = f.openStore(); const b = reopened.getBook(f.book.id);
   assert.equal(b.documents[0].content, f.book.documents[0].content); assert.equal(b.messages[0].status, 'interrupted');
   assert.equal(reopened.publicState().providers[0].hasKey, true); assert.equal(JSON.stringify(reopened.publicState()).includes('cipher'), false);
   assert.equal(reopened.projects.read(b.id, b.documents[0].path), b.documents[0].content);

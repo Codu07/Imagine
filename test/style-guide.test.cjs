@@ -2,9 +2,8 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
-const { Store } = require('../src/main/store.cjs');
+const { desktopWorkspace, linkDirectory } = require('./contracts/desktop-fixture.cjs');
 const { Service } = require('../src/main/service.cjs');
 const { requestBody, contextUsage, checkContext } = require('../src/shared/providers.cjs');
 
@@ -17,12 +16,11 @@ const response = (calls = []) => ({
     ...(calls.length ? { tool_calls: calls.map(c => ({ id: c.id, type: 'function', function: { name: c.name, arguments: c.arguments } })) } : {}) },
 });
 function fixture(t, generate = async () => response()) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'imagine-style-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const store = new Store(dir), book = store.state.novels[0];
+  const { dir, openStore } = desktopWorkspace(t, 'style');
+  const store = openStore(), book = store.state.novels[0];
   const service = new Service(store, { available: () => true }, () => {}, { generate });
   service.saveProvider({ name: 'test', protocol: 'openai', baseUrl: 'http://127.0.0.1:4189', model: 'test', maxTokens: 1024 });
-  return { dir, store, service, id: book.id, sessionId: book.activeSessionId };
+  return { dir, store, service, openStore, id: book.id, sessionId: book.activeSessionId };
 }
 async function turn(f, extra = {}) {
   const done = Promise.withResolvers();
@@ -83,7 +81,8 @@ test('session snapshot survives tool edits, selection changes, restart and edit-
   assert.equal((await turn(f, { sessionId: other })).status, 'done');
   assert.ok(contexts.at(-1).system.includes(updated));
   assert.equal(guide(f, other), updated);
-  f.store = new Store(f.dir); f.service.store = f.store;
+  f.store.close();
+  f.service.store = f.store = f.openStore();
   const message = await turn(f);
   assert.equal(message.status, 'done');
   assert.equal(contexts.at(-1).system, contexts[0].system);
@@ -124,7 +123,8 @@ test('Pi style remains authoritative across restart, continue and a missing SQLi
   const failed = await turn(f);
   assert.equal(failed.status, 'failed');
   f.store.projects.write(f.id, 'style.md', updated);
-  f.store = new Store(f.dir); f.service.store = f.store;
+  f.store.close();
+  f.service.store = f.store = f.openStore();
   assert.equal((await turn(f, { retryMessageId: failed.id })).status, 'done');
   assert.equal(contexts[0].system, contexts[1].system);
   // The authoritative Pi style marker survives loss of its SQLite cache.
@@ -144,7 +144,12 @@ test('unreadable or oversized styles reject the send without creating a message 
   fs.writeFileSync(target, Buffer.from([0xff])); attempt(/UTF-8/);
   fs.writeFileSync(target, 'x'.repeat(200001)); attempt(/style\.md.*过长/);
   fs.unlinkSync(target);
-  fs.symlinkSync(path.join(f.dir, 'library.json'), target); attempt(/符号链接/);
+  if (process.platform === 'win32') {
+    const outside = path.join(f.dir, 'outside');
+    fs.mkdirSync(outside);
+    linkDirectory(outside, target);
+  } else fs.symlinkSync(path.join(f.dir, 'library.json'), target);
+  attempt(/符号链接/);
 });
 
 test('mobile repository persists style and project exchange preserves the session snapshot', async t => {

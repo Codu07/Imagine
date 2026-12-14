@@ -2,7 +2,7 @@
 const http = require('node:http');
 const event = data => 'data: ' + JSON.stringify(data) + '\n\n';
 const operations = [
-  ['bash', { command: 'ls -1' }],
+  process.platform === 'win32' ? ['powershell', { command: 'Get-ChildItem -Name' }] : ['bash', { command: 'ls -1' }],
   ['write', { path: '正文/第二章.md', content: '海雾来了。林深握紧怀表。' }],
   ['read', { path: '正文/第二章.md' }],
   ['edit', { path: '正文/第二章.md', edits: [{ oldText: '海雾来了', newText: '海雾散去' }] }],

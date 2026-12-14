@@ -9,7 +9,7 @@ const { app, BrowserWindow, ipcMain, protocol, net } = require('electron');
 const workspace = path.resolve(__dirname, '..'), root = path.resolve(process.argv[2] || workspace);
 const { Store } = require(path.join(root, 'src/main/store.cjs'));
 const { Service } = require(path.join(root, 'src/main/service.cjs'));
-const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'imagine-activity-'));
+const temp = fs.mkdtempSync(path.join(process.env.IMAGINE_SMOKE_DIR || os.tmpdir(), 'imagine-activity-'));
 app.setPath('userData', path.join(temp, 'electron'));
 protocol.registerSchemesAsPrivileged([{ scheme: 'imagine', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -133,5 +133,7 @@ app.whenReady().then(async () => {
   fs.writeFileSync(path.join(out, 'compact-activity-ui-smoke.json'), JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify(report, null, 2));
 }).catch(error => { console.error(error.stack); exitCode = 1; }).finally(() => {
-  window?.destroy(); store?.close(); fs.rmSync(temp, { recursive: true, force: true }); app.exit(exitCode);
+  window?.destroy(); store?.close();
+  if (!process.env.IMAGINE_SMOKE_DIR) fs.rmSync(temp, { recursive: true, force: true });
+  app.exit(exitCode);
 });

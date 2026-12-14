@@ -2,17 +2,16 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
-const { Store } = require('../src/main/store.cjs');
+const { desktopWorkspace, linkDirectory } = require('./contracts/desktop-fixture.cjs');
 const { ProjectWatch } = require('../src/main/project-watch.cjs');
 const { StateDatabase } = require('../src/main/state-database.cjs');
 function portable(root) { const db = new StateDatabase(path.join(root, '.imagine/project.sqlite')); try { return { book: db.load().novels[0] }; } finally { db.close(); } }
 function setup(t) {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'imagine-locations-')));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const workspace = desktopWorkspace(t, 'locations');
+  const { dir, openStore } = workspace;
   const data = path.join(dir, 'data'), parent = path.join(dir, 'novels'); fs.mkdirSync(parent);
-  return { dir, data, parent, store: new Store(data) };
+  return { ...workspace, data, parent, store: openStore(data) };
 }
 test('Custom directory creation, restart, portable sessions and safe removal', t => {
   const f = setup(t), id = f.store.createNovel({ title: '新故事', idea: '设定', directory: f.parent });
@@ -25,8 +24,8 @@ test('Custom directory creation, restart, portable sessions and safe removal', t
   const metadata = portable(root);
   assert.equal(metadata.book.sessions.length, 2); assert.equal(metadata.book.messages[0].text, '讨论大纲');
   assert.equal(metadata.book.providers, undefined);
-  assert.equal(new Store(f.data).projects.root(id), root);
-  const other = new Store(path.join(f.dir, 'other'));
+  assert.equal(f.openStore(f.data).projects.root(id), root);
+  const other = f.openStore(path.join(f.dir, 'other'));
   assert.equal(other.openProject(root), id); assert.equal(other.getBook(id).activeSessionId, sessionId);
   f.store.deleteNovel(id); assert.equal(fs.existsSync(path.join(root, '背景/背景设定.md')), true);
   assert.equal(f.store.openProject(root), id); assert.equal(f.store.getBook(id).sessions.length, 2);
@@ -45,7 +44,7 @@ test('Migration preserves work and sessions without snapshots, retains old files
   f.store.editDocument({ novelId: id, documentId: d.id, expectedRevision: b.documents[0].revision, content: '迁移后' });
   assert.equal(fs.readFileSync(path.join(source, d.path), 'utf8'), '迁移前');
   assert.equal(fs.readFileSync(path.join(dest, d.path), 'utf8'), '迁移后');
-  const reopened = new Store(f.data); assert.equal(reopened.projects.root(id), dest);
+  const reopened = f.openStore(f.data); assert.equal(reopened.projects.root(id), dest);
   assert.equal(reopened.getDocumentByPath(id, d.path).content, '迁移后');
   assert.deepEqual(reopened.getBook(id).history, []);
 });
@@ -54,7 +53,7 @@ test('Native watcher syncs external changes and stale editor/agent writes are re
   const mid = f.store.startMessage({ novelId: id, text: '修改', runId: 'r' });
   f.store.initRun(id, mid, 'openai', []);
   const changes = [], watcher = new ProjectWatch(f.store, e => changes.push(e), 100);
-  t.after(() => watcher.close());
+  f.onCleanup(() => watcher.close());
   fs.writeFileSync(path.join(f.store.projects.root(id), d.path), '外部编辑');
   await new Promise((resolve, reject) => { const end = Date.now() + 3000; const timer = setInterval(() => { if (changes.some(e => e.type === 'files-changed')) { clearInterval(timer); resolve(); } else if (Date.now() > end) { clearInterval(timer); reject(new Error('watch timeout')); } }, 50); });
   assert.equal(f.store.getBook(id).documents[0].content, '外部编辑');
@@ -72,12 +71,12 @@ test('Opening existing Markdown and empty folders never overwrites contents; una
   const empty = path.join(f.parent, '空'); fs.mkdirSync(empty); assert.equal(f.store.getBook(f.store.openProject(empty)).documents.length, 0);
   const moved = root + '-暂离'; fs.renameSync(root, moved);
   assert.throws(() => f.store.syncProject(id)); assert.equal(fs.existsSync(root), false);
-  assert.equal(new Store(f.data).getBook(id).documents[0].content, '# 原稿');
+  assert.equal(f.openStore(f.data).getBook(id).documents[0].content, '# 原稿');
   assert.equal(f.store.openProject(moved), id); assert.equal(f.store.projects.root(id), moved);
 });
 test('Failed copy and conflicting/nested destinations leave source registered and unchanged', t => {
   const f = setup(t), id = f.store.state.novels[0].id, source = f.store.projects.root(id);
-  fs.symlinkSync('/tmp', path.join(source, 'link'));
+  linkDirectory(f.parent, path.join(source, 'link'));
   assert.throws(() => f.store.relocateProject(id, f.parent), /符号链接/);
   assert.equal(f.store.projects.root(id), source);
   assert.deepEqual(fs.readdirSync(f.parent), []);

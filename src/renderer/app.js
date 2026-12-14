@@ -1,6 +1,10 @@
 'use strict';
 const api = window.imagine;
 const $ = selector => document.querySelector(selector), $$ = selector => [...document.querySelectorAll(selector)];
+if (api) {
+  document.documentElement.dataset.platform = api.platform;
+  $('#new-book kbd').textContent = api.platform === 'darwin' ? '⌘ N' : 'Ctrl+N';
+}
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const labels = { background: '背景设定', outline: '剧情大纲', manuscript: '正文内容', notes: '项目文件' };
 let state, activeId, activeSessionId, documentId, toastTimer, refreshing = null, refreshRequested = false, refreshVersion = 0, navigationVersion = 0;
@@ -91,13 +95,13 @@ function sessionForm(novelId, sessionId) {
 }
 function bookRowHTML(b) {
   const title = escapeHTML(b.title), collapsed = collapsedBooks.has(b.id), busy = running(b.id);
-  return `<div class="book-row ${b.id === activeId ? 'selected' : ''}">
+  return `<div class="book-row">
     <button class="tree-toggle ${collapsed ? 'collapsed' : ''}" data-collapse="${b.id}" aria-label="${collapsed ? '展开' : '收起'}${title}" aria-expanded="${!collapsed}">${ImagineDropdown.chevron}</button>
     <button class="book-link" data-book="${b.id}" title="${title}"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 2.5h8.5A1.5 1.5 0 0 1 13 4v9.5H4A1.5 1.5 0 0 1 2.5 12V4A1.5 1.5 0 0 1 4 2.5m0 0v11M6.5 6H10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg><span>${title}</span></button>
     <button type="button" class="book-delete" data-delete-book="${b.id}" aria-label="删除作品《${title}》" title="${busy ? '请先停止生成，再删除这部作品' : '删除作品'}" ${busy ? 'disabled' : ''}>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 13a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-13M10 10v7m4-7v7"/></svg>
     </button>
-    <button class="tree-add" data-new-session="${b.id}" aria-label="为${title}新建对话" title="新建对话">＋</button>
+    <button class="tree-add" data-new-session="${b.id}" aria-label="为${title}新建对话" title="新建对话"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11"/></svg></button>
   </div>`;
 }
 function renderBooks() {
@@ -107,7 +111,7 @@ function renderBooks() {
   booksRenderKey = key;
   closeSessionMenu();
   $('#book-count').textContent = String(state.novels.length).padStart(2, '0');
-  $('#books').innerHTML = state.novels.map(b => `<div class="book-branch">${bookRowHTML(b)}<div class="session-tree" ${collapsedBooks.has(b.id) ? 'hidden' : ''}>${b.sessions.map(session => `<div class="session-row ${b.id === activeId && session.id === activeSessionId ? 'active' : ''}"><button class="session-link" data-session="${session.id}" data-novel="${b.id}" title="${escapeHTML(session.title)}" ${session.id === activeSessionId && b.id === activeId ? 'aria-current="page"' : ''}><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3h10v7H7l-4 3V3Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><span>${escapeHTML(session.title)}</span>${session.readOnly ? '<small class="session-archived">已封存</small>' : ''}${state.runs.some(r => r.sessionId === session.id) ? '<i class="session-busy" aria-label="正在生成"></i>' : ''}</button><button type="button" class="session-more" data-session-more="${session.id}" data-novel="${b.id}" aria-label="${escapeHTML(session.title)}的更多操作" title="对话操作" aria-haspopup="menu" aria-controls="session-menu" aria-expanded="false">⋯</button></div>`).join('')}</div></div>`).join('');
+  $('#books').innerHTML = state.novels.map(b => `<div class="book-branch">${bookRowHTML(b)}<div class="session-tree" ${collapsedBooks.has(b.id) ? 'hidden' : ''}>${b.sessions.map(session => `<div class="session-row ${b.id === activeId && session.id === activeSessionId ? 'active' : ''}"><button class="session-link" data-session="${session.id}" data-novel="${b.id}" title="${escapeHTML(session.title)}" ${session.id === activeSessionId && b.id === activeId ? 'aria-current="page"' : ''}><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 3h10v7H7l-4 3V3Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg><span>${escapeHTML(session.title)}</span>${session.readOnly ? '<small class="session-archived">已封存</small>' : ''}${state.runs.some(r => r.sessionId === session.id) ? '<i class="session-busy" aria-label="正在生成"></i>' : ''}</button><button type="button" class="session-more" data-session-more="${session.id}" data-novel="${b.id}" aria-label="${escapeHTML(session.title)}的更多操作" title="对话操作" aria-haspopup="menu" aria-controls="session-menu" aria-expanded="false"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="8" r="1.25"/><circle cx="8" cy="8" r="1.25"/><circle cx="13" cy="8" r="1.25"/></svg></button></div>`).join('')}</div></div>`).join('');
   $$('[data-book]').forEach(button => button.onclick = action(() => { const b = state.novels.find(b => b.id === button.dataset.book); return switchSession(b.id, b.activeSessionId || b.sessions[0].id); }));
   $$('[data-delete-book]').forEach(button => button.onclick = () => deleteBookForm(button.dataset.deleteBook));
   $$('[data-collapse]').forEach(button => button.onclick = () => { const id = button.dataset.collapse; collapsedBooks.has(id) ? collapsedBooks.delete(id) : collapsedBooks.add(id); renderBooks(); });
@@ -212,7 +216,7 @@ function toolPresentation(call, showParameters = false) {
   let input = {}, invalid = false;
   try { input = JSON.parse(call.arguments || '{}'); if (!input || typeof input !== 'object') invalid = true; } catch { invalid = true; }
   const name = call.name.toLowerCase();
-  const names = { ls: '列出目录', list: '列出目录', read: '读取文件', write: '写入文件', edit: '编辑文件', grep: '搜索内容', search: '搜索内容', find: '查找文件', bash: '运行命令', shell: '运行命令' };
+  const names = { ls: '列出目录', list: '列出目录', read: '读取文件', write: '写入文件', edit: '编辑文件', grep: '搜索内容', search: '搜索内容', find: '查找文件', bash: '运行命令', powershell: '运行命令', shell: '运行命令' };
   const kind = ['ls', 'list'].includes(name) ? 'folder' : ['read', 'write', 'edit'].includes(name) ? 'file' : ['grep', 'search', 'find'].includes(name) ? 'search' : 'command';
   const path = invalid ? '' : input.file_path || input.path || '', query = invalid ? '' : input.query || input.pattern || '';
   const target = invalid ? '参数格式错误' : input.command || [path, query].filter(Boolean).join(' · ') || (['ls', 'list', 'find', 'grep', 'search'].includes(name) ? '整个项目' : '');
@@ -340,17 +344,17 @@ function patchMessageHTML(node, html) {
 }
 // Keep unchanged messages mounted so tool/phase updates cannot restart their
 // animations, reset selections or collapse expanded history.
-function reconcileMessages(container, html) {
+function reconcileMessages(container, parts) {
   const template = document.createElement('template');
   const existing = new Map([...container.children].filter(node => node.dataset.messageId).map(node => [node.dataset.messageId, node]));
-  const desiredNodes = Array.isArray(html) ? html.map(item => {
+  const desiredNodes = parts.map(item => {
     const previous = existing.get(item.id);
     if (previous?._messageToken === item.token) return previous;
     template.innerHTML = item.html;
     const node = template.content.firstElementChild;
     if (previous) { patchMessageNode(previous, node); previous._messageToken = item.token; return previous; }
     node._messageToken = item.token; return node;
-  }) : (template.innerHTML = html, [...template.content.children]);
+  });
   let cursor = container.firstElementChild;
   for (const desired of desiredNodes) {
     const previous = existing.get(desired.dataset.messageId);
@@ -430,8 +434,7 @@ function renderMessages(scroll = false, anchor = null) {
     if (edit.novelId === activeId && edit.sessionId === activeSessionId && !edit.submitting &&
       (sessionReadOnly() || edit.messageId !== latestUser?.id || edit.originalText !== latestUser.text)) messageEdits.delete(key);
   }
-  const conversation = messages.length ? conversationParts(messages) : sessionReadOnly() ? '<div class="empty-msg">这段已封存的对话没有消息。</div>' : `<div class="empty-msg"><span class="small-spark">✧</span><h2>让故事，从这里生长。</h2>聊一个人物、一种可能，<br>或让 Imagine 接着写下去。${state.providers.length ? '' : '<p>开始前，先连接你的 AI 模型。</p><button class="primary-btn" id="setup-model">配置模型</button>'}</div>`;
-  reconcileMessages($('#messages'), conversation);
+  reconcileMessages($('#messages'), conversationParts(messages));
   $$('[data-activity], [data-activity-group]').forEach(el => {
     if (el.dataset.activity && el.open && el.closest('[data-activity-group]').open && el.id !== 'live-thinking') ensureRunDetails(el.dataset.activity);
     el.ontoggle = () => {
@@ -440,7 +443,6 @@ function renderMessages(scroll = false, anchor = null) {
       toggleActivity(el, el.open, el.querySelector('summary'));
     };
   });
-  if ($('#setup-model')) $('#setup-model').onclick = () => settings();
   $$('[data-edit-message]').forEach(el => el.onclick = () => editSentMessage(el.dataset.editMessage));
   $$('[data-retry]').forEach(el => el.onclick = () => send(el.dataset.retry));
   bindInlineMessageEditor();
@@ -550,9 +552,22 @@ function invalidateContextUsage() {
   contextDirty = true;
   clearTimeout(contextUsageTimer); contextUsageTimer = null;
 }
+function showContextUsage(text, details, percent = 0, nearLimit = false) {
+  const container = $('#context-usage');
+  $('#context-usage-text').textContent = text;
+  $('#context-meter-fill').style.width = Math.min(percent, 100) + '%';
+  container.classList.toggle('near-limit', nearLimit);
+  container.title = details;
+  container.setAttribute('aria-label', details);
+  container.hidden = false;
+}
 function updateContextUsage(event) {
   invalidateContextUsage();
-  if (sessionReadOnly()) { contextDirty = false; return; }
+  if (sessionReadOnly() || (!state.selectedProviderId && !sessionRunning())) {
+    contextDirty = false;
+    $('#context-usage').hidden = true;
+    return;
+  }
   if (composing || contextInFlight) return;
   contextUsageTimer = setTimeout(async () => {
     contextUsageTimer = null;
@@ -562,22 +577,23 @@ function updateContextUsage(event) {
     try {
       const usage = await api.contextUsage({ novelId: activeId, sessionId: activeSessionId, documentId, draft: $('#prompt').value });
       if (version !== contextUsageVersion) return;
-      const label = $('#context-usage-text'), bar = $('#context-meter-fill'), container = $('#context-usage');
-      if (!usage) { label.textContent = '连接模型后显示上下文用量'; bar.style.width = '0%'; container.title = ''; container.classList.remove('near-limit'); return; }
+      if (!usage) { $('#context-usage').hidden = true; return; }
       const { inputTokens, outputTokens, windowTokens } = usage;
       const known = Number.isFinite(inputTokens), percent = known ? inputTokens / windowTokens * 100 : 0;
-      label.textContent = known ? `上下文 ${percent.toFixed(1)}% · ${inputTokens.toLocaleString('en-US')} / ${windowTokens.toLocaleString('en-US')} Token（SDK 估算）` : '上下文用量待下次模型响应确认';
-      bar.style.width = Math.min(percent, 100) + '%';
+      const fmt = n => n.toLocaleString('en-US');
+      const label = known ? `上下文 ${percent.toFixed(1)}%` : '上下文 —';
+      let details = known ? `${label} · ${fmt(inputTokens)} / ${fmt(windowTokens)} Token（SDK 估算）` : '上下文用量待下次模型响应确认';
       const automatic = usage.automatic ?? state.providers.find(p => p.id === state.selectedProviderId)?.limitMode === 'auto';
-      container.classList.toggle('near-limit', known && (automatic ? inputTokens : inputTokens + outputTokens) >= windowTokens * 0.9);
-      container.title = `包含系统提示、对话、工具及待发送草稿；使用模型已报告用量与 SDK 增量估算。本次输出预算最多 ${outputTokens.toLocaleString('en-US')} Token。实际用量以模型服务端为准。`;
+      const nearLimit = known && (automatic ? inputTokens : inputTokens + outputTokens) >= windowTokens * 0.9;
+      details += `\n包含系统提示、对话、工具及待发送草稿。使用模型已报告用量与 SDK 增量估算。本次输出预算最多 ${fmt(outputTokens)} Token。实际用量以模型服务端为准。`;
       if (usage.totals) {
-        const total = usage.totals, fmt = n => n.toLocaleString('en-US');
-        container.title += `\n写作会话累计已报告消耗：${fmt(total.total)} Token（未缓存输入 ${fmt(total.input)}，输出 ${fmt(total.output)}，缓存读取 ${fmt(total.cacheRead)}，缓存写入 ${fmt(total.cacheWrite)}）。包含历史分支，不含自动命名和连接测试；与当前上下文占用分别统计。`;
-        if (usage.incompleteResponses) container.title += `\n有 ${usage.incompleteResponses} 次响应未记录完整用量，累计值可能不完整。`;
+        const total = usage.totals;
+        details += `\n写作会话累计已报告消耗 ${fmt(total.total)} Token（未缓存输入 ${fmt(total.input)}，输出 ${fmt(total.output)}，缓存读取 ${fmt(total.cacheRead)}，缓存写入 ${fmt(total.cacheWrite)}）。包含历史分支，不含自动命名和连接测试，与当前上下文占用分别统计。`;
+        if (usage.incompleteResponses) details += `\n有 ${usage.incompleteResponses} 次响应未记录完整用量，累计值可能不完整。`;
       }
+      showContextUsage(label, details, percent, nearLimit);
     } catch {
-      if (version === contextUsageVersion) { $('#context-usage-text').textContent = '上下文用量暂不可用'; $('#context-meter-fill').style.width = '0%'; }
+      if (version === contextUsageVersion) showContextUsage('上下文 —', '上下文用量暂不可用');
     } finally {
       contextInFlight = false;
       if (contextDirty && !composing) updateContextUsage();
@@ -599,7 +615,7 @@ function render() {
   const run = sessionRunning(); $('#send').classList.toggle('running', !!run); $('#send').setAttribute('aria-label', run ? '停止生成' : '发送消息');
   $('#delete-book').disabled = !!running();
   const readOnly = sessionReadOnly();
-  $('#chat-form').hidden = readOnly; $('#context-usage').hidden = readOnly;
+  $('#chat-form').hidden = readOnly;
   const editing = !!currentMessageEdit();
   $('#archived-session').hidden = !readOnly; $('#prompt').disabled = readOnly || editing;
   $('#send').disabled = readOnly || editing || (!!running() && !run);

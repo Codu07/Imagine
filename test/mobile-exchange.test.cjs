@@ -67,6 +67,7 @@ test("mobile -> desktop -> mobile ZIP roundtrip preserves work and remaps entity
   const dir = fs.mkdtempSync(
     path.join(os.tmpdir(), "imagine-mobile-exchange-"),
   );
+  let store;
   try {
     const folder = path.join(dir, "project");
     fs.mkdirSync(folder);
@@ -77,7 +78,7 @@ test("mobile -> desktop -> mobile ZIP roundtrip preserves work and remaps entity
       fs.mkdirSync(path.dirname(dest), { recursive: true });
       fs.writeFileSync(dest, data);
     }
-    const store = new Store(path.join(dir, "desktop"));
+    store = new Store(path.join(dir, "desktop"));
     const id = store.openProject(folder);
     assert.equal(
       store.getBook(id).documents.find((d) => d.path === "正文/新章.md")
@@ -88,6 +89,7 @@ test("mobile -> desktop -> mobile ZIP roundtrip preserves work and remaps entity
     assert.ok(again.history.length >= imported.history.length);
     assert.equal(again.sessions.length, original.sessions.length);
   } finally {
+    store?.close();
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });

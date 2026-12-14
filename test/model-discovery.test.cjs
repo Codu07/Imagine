@@ -1,12 +1,9 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
 const http = require('node:http');
 const { presets, modelOptionsFor } = require('../src/shared/provider-config.js');
 const { modelsEndpoint, fetchModels } = require('../src/main/model-discovery.cjs');
-const { Store } = require('../src/main/store.cjs');
+const { desktopWorkspace } = require('./contracts/desktop-fixture.cjs');
 const { Service } = require('../src/main/service.cjs');
 const json = data => new Response(JSON.stringify(data), { headers: { 'content-type': 'application/json' } });
 
@@ -82,9 +79,8 @@ test('Redirects never receive discovery credentials; timeouts report a bounded f
 });
 
 test('Discovery can reuse a saved key only for the same endpoint and protocol, without saving form edits', async t => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'imagine-models-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  const store = new Store(dir), requests = [];
+  const workspace = desktopWorkspace(t, 'models');
+  const store = workspace.openStore(), requests = [];
   const vault = { available: () => true, encrypt: s => Buffer.from(s).toString('base64'), decrypt: s => Buffer.from(s, 'base64').toString() };
   const service = new Service(store, vault, () => {}, { fetchModelsImpl: async (url, init) => { requests.push({ url, headers: init.headers }); return json({ data: [{ id: 'new-model' }] }); } });
   const id = service.saveProvider({ ...presets.Kimi, apiKey: 'saved-key' });

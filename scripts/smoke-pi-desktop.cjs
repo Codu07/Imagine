@@ -8,11 +8,13 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { app, BrowserWindow, ipcMain, protocol, net } = require('electron');
 const root = path.resolve(process.argv[2] || path.join(__dirname, '..'));
+const shellName = process.platform === 'win32' ? 'powershell' : 'bash';
 const { Store } = require(path.join(root, 'src/main/store.cjs'));
 const { Service } = require(path.join(root, 'src/main/service.cjs'));
-const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'imagine-pi-electron-'));
+const temp = fs.mkdtempSync(path.join(process.env.IMAGINE_SMOKE_DIR || os.tmpdir(), 'imagine-pi-electron-'));
 app.setPath('userData', path.join(temp, 'electron'));
-process.env.PATH = '/usr/bin:/bin'; // Prove that bash can use the bundled rg.
+// Only macOS arm64 ships a bundled rg. Other platforms use the installed binary.
+if (process.platform === 'darwin' && process.arch === 'arm64') process.env.PATH = '/usr/bin:/bin';
 protocol.registerSchemesAsPrivileged([{ scheme: 'imagine', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 let store, window;
@@ -33,9 +35,10 @@ app.whenReady().then(async () => {
     events.push(event); window?.webContents.send('imagine:event', event);
   }, { generate: async (_p, _k, context, { onText }) => {
     ++round;
-    assert.deepEqual(context.tools.map(t => t.name).sort(), ['bash', 'edit', 'read', 'write']);
+    assert.deepEqual(context.tools.map(t => t.name).sort(), [shellName, 'edit', 'read', 'write'].sort());
+    assert.match(context.system, process.platform === 'win32' ? /Windows.*PowerShell/ : /使用 Bash 命令/);
     assert.doesNotMatch(context.system, /rg --files|rg -n/);
-    const description = context.tools.find(t => t.name === 'bash').description;
+    const description = context.tools.find(t => t.name === shellName).description;
     assert.match(description, /rg --files/);
     assert.match(description, /rg -n -F/);
     if (round === 1) {
@@ -45,13 +48,13 @@ app.whenReady().then(async () => {
     }
     if (round === 2) {
       const calls = ["rg --files -g '*.md' -- '正文'", "rg -n -F -- '海风吹过' ."].map((command, i) =>
-        ({ id: 'bash' + i, name: 'bash', arguments: JSON.stringify({ command }) }));
+        ({ id: 'search' + i, name: shellName, arguments: JSON.stringify({ command }) }));
       calls.unshift({ id: 'edit1', name: 'edit', arguments: JSON.stringify({ path: '正文/烟雾测试.md', edits: [{ oldText: '拂过', newText: '吹过' }] }) });
       return { text: '', calls, assistantMessage: { role: 'assistant', content: null,
         tool_calls: calls.map(({ id, ...fn }) => ({ id, type: 'function', function: fn })) } };
     }
-    assert.match(context.messages.find(m => m.tool_call_id === 'bash0').content, /正文\/烟雾测试\.md/);
-    assert.match(context.messages.find(m => m.tool_call_id === 'bash1').content, /烟雾测试\.md:1:海风吹过灯塔/);
+    assert.match(context.messages.find(m => m.tool_call_id === 'search0').content, /正文[\\/]烟雾测试\.md/);
+    assert.match(context.messages.find(m => m.tool_call_id === 'search1').content, /烟雾测试\.md:1:海风吹过灯塔/);
     onText('已完成并核对正文。');
     return { text: '已完成并核对正文。', calls: [], assistantMessage: { role: 'assistant', content: '已完成并核对正文。' }, usage: { input: 1200, output: 16, cacheRead: 200 } };
   } });
@@ -84,14 +87,16 @@ app.whenReady().then(async () => {
   assert.ok(events.some(e => e.type === 'delta')); assert.deepEqual(events.filter(e => e.type === 'tool').map(e => e.name), ['write', 'edit']);
   assert.ok(events.some(e => e.type === 'tool-start' && e.callId === 'write1'));
   assert.ok(events.some(e => e.type === 'tool-end' && e.callId === 'write1'));
-  await until(`$('#context-usage-text').textContent.includes('1,216')`);
-  assert.match(await js(`$('#context-usage-text').textContent`), /SDK 估算/);
-  assert.match(await js(`$('#context-usage').title`), /累计已报告消耗：1,216 Token/);
+  await until(`$('#context-usage').title.includes('1,216')`);
+  assert.match(await js(`$('#context-usage-text').textContent`), /^上下文 \d+\.\d%$/);
+  assert.match(await js(`$('#context-usage').title`), /1,216 \/ [\d,]+ Token（SDK 估算）/);
+  assert.match(await js(`$('#context-usage').title`), /累计已报告消耗 1,216 Token/);
   assert.match(await js(`$('#context-usage').title`), /缓存读取 200/);
   assert.match(await js(`$('#context-usage').title`), /2 次响应未记录完整用量/);
   contextOverride = { inputTokens: null, windowTokens: 512000, outputTokens: 4096 };
   await js('updateContextUsage()');
-  await until(`$('#context-usage-text').textContent.includes('待下次模型响应确认')`);
+  await until(`$('#context-usage').title.includes('待下次模型响应确认')`);
+  assert.equal(await js(`$('#context-usage-text').textContent`), '上下文 —');
   assert.equal(await js(`$('#context-meter-fill').style.width`), '0%');
   assert.equal(await js(`$('#context-usage').classList.contains('near-limit')`), false);
   contextOverride = undefined;
@@ -153,6 +158,12 @@ app.whenReady().then(async () => {
   await js(`$('[data-preset="Anthropic"]').click()`);
   assert.equal(await js(`$('#provider-effort-field').getClientRects().length`), 0);
   assert.equal(errors.length, 0, errors.join('\n'));
-  console.log(JSON.stringify({ ok: true, root, checks: ['SDK loaded in Electron', 'MiniMax desktop preset, effort selection, save, reopen, international URL and provider switching', 'SDK context, cumulative cache usage, incomplete reports and unknown context render correctly', 'Chinese text streams through IPC and renderer', 'native write and edit refresh manuscript without history or rollback controls', 'bash finds files and text with bundled rg and system-only initial PATH', 'final reply, file paths and shell commands render', 'legacy archive renders full history without send/edit/retry/rename', 'archive IPC rejects execution and new-chat button opens writable Pi chat', 'no renderer errors'], note: 'Isolated fake model; no native IME or remote-provider acceptance.' }, null, 2));
-  window.destroy(); store.close(); fs.rmSync(temp, { recursive: true, force: true }); app.quit();
-}).catch(error => { console.error(error); window?.destroy(); store?.close(); fs.rmSync(temp, { recursive: true, force: true }); app.exit(1); });
+  console.log(JSON.stringify({ ok: true, root, checks: ['SDK loaded in Electron', 'MiniMax desktop preset, effort selection, save, reopen, international URL and provider switching', 'SDK context, cumulative cache usage, incomplete reports and unknown context render correctly', 'Chinese text streams through IPC and renderer', 'native write and edit refresh manuscript without history or rollback controls', shellName + ' finds files and text with rg', 'final reply, file paths and shell commands render', 'legacy archive renders full history without send/edit/retry/rename', 'archive IPC rejects execution and new-chat button opens writable Pi chat', 'no renderer errors'], note: 'Isolated fake model; no native IME or remote-provider acceptance.' }, null, 2));
+}).catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+}).finally(() => {
+  window?.destroy();
+  store?.close();
+  app.exit(process.exitCode || 0);
+});

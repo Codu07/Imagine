@@ -38,7 +38,8 @@ class ProjectFiles {
     if (!fs.existsSync(ignore) || fs.readFileSync(ignore, 'utf8') !== '*\n') atomicWrite(ignore, '*\n');
   }
   relativeToolPath(novelId, input) {
-    if (typeof input !== 'string' || input.includes('\0') || input.includes('\\') || input.startsWith('~')) throw new Error('请使用作品内的相对路径');
+    // Windows shell output and Pi tool results use native backslashes.
+    if (typeof input !== 'string' || input.includes('\0') || (path.sep !== '\\' && input.includes('\\')) || input.startsWith('~')) throw new Error('请使用作品内的相对路径');
     const root = this.root(novelId);
     const relative = path.relative(root, path.resolve(root, input)).split(path.sep).join('/');
     if (relative === '..' || relative.startsWith('../') || path.isAbsolute(relative)) throw new Error('不允许访问作品目录之外的路径');

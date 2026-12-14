@@ -172,10 +172,7 @@ class Store extends BaseStore {
         if (fs.existsSync(target) && fs.lstatSync(target).isSymbolicLink()) fail('作品记录不能是符号链接');
         const { projectPath, deletedAt, ...book } = b;
         const databasePath = path.join(dir, 'project.sqlite');
-        let entry = this.projectDatabases.get(b.id);
-        if (entry?.path !== databasePath) { entry?.db.close(); entry = { path: databasePath, db: new StateDatabase(databasePath), book: null }; this.projectDatabases.set(b.id, entry); }
-        entry.db.commit({ schemaVersion: 1, novels: [book], providers: [] }, entry.book ? { schemaVersion: 1, novels: [entry.book], providers: [] } : null);
-        entry.book = book;
+        this.saveProjectDatabase(databasePath, book);
         const marker = JSON.stringify({ version: b.sessions.some(s => s.engine === 'pi') ? 3 : 2, storage: 'project.sqlite' });
         if (!fs.existsSync(target) || fs.readFileSync(target, 'utf8') !== marker) {
           if (fs.existsSync(target) && !fs.existsSync(target + '.v1.bak')) fs.copyFileSync(target, target + '.v1.bak', fs.constants.COPYFILE_EXCL);
@@ -183,6 +180,27 @@ class Store extends BaseStore {
         }
         this.projectErrors.delete(b.id);
       } catch (e) { this.projectErrors.set(b.id, '作品记录尚未同步到目录（本机记录已保存）：' + e.message); }
+    }
+  }
+  saveProjectDatabase(databasePath, book) {
+    let entry = this.projectDatabases.get(book.id);
+    if (entry?.path !== databasePath) {
+      entry?.db?.close();
+      entry = { path: databasePath, db: null, book: null };
+      this.projectDatabases.set(book.id, entry);
+    }
+    entry.db ??= new StateDatabase(databasePath);
+    try {
+      const previous = entry.book && entry.db.hasState()
+        ? { schemaVersion: 1, novels: [entry.book], providers: [] } : null;
+      entry.db.commit({ schemaVersion: 1, novels: [book], providers: [] }, previous);
+      entry.book = book;
+    } finally {
+      // An open SQLite handle prevents Windows from moving the project folder.
+      if (process.platform === 'win32') {
+        entry.db.close();
+        entry.db = null;
+      }
     }
   }
   getBookRevision(id) { return this.book(this.state, id).revision; }
@@ -241,7 +259,7 @@ class Store extends BaseStore {
     if (!d) fail('文档已不存在');
     return clone(d);
   }
-  close() { for (const entry of this.projectDatabases.values()) entry.db.close(); this.projectDatabases.clear(); this.database.close(); }
+  close() { for (const entry of this.projectDatabases.values()) entry.db?.close(); this.projectDatabases.clear(); this.database.close(); }
   publicState() {
     const state = clone(this.state);
     state.trash = state.novels.filter(b => b.deletedAt).map(b => ({ id: b.id, title: b.title, deletedAt: b.deletedAt }));

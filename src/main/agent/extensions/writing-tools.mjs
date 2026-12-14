@@ -1,4 +1,4 @@
-import { WRITING_TOOLS } from '../writing-resources.mjs';
+import { SHELL_TOOL, WRITING_TOOLS } from '../writing-resources.mjs';
 
 export function writingToolsExtension({ store, run, limits, stop, notify }) {
   const { novelId } = run;
@@ -13,7 +13,7 @@ export function writingToolsExtension({ store, run, limits, stop, notify }) {
           throw error;
         }
         if (!WRITING_TOOLS.includes(event.toolName)) throw new Error('此工具未启用');
-        if (event.toolName !== 'bash') {
+        if (event.toolName !== SHELL_TOOL) {
           event.input.path = store.projects.resolveToolFile(novelId, event.input.path, event.toolName !== 'read');
         }
         notify('phase', { phase: '执行 ' + event.toolName, round: run.round });
@@ -22,11 +22,11 @@ export function writingToolsExtension({ store, run, limits, stop, notify }) {
       }
     });
     pi.on('tool_result', event => {
-      if (event.toolName === 'read' || (event.isError && event.toolName !== 'bash')) return;
+      if (event.toolName === 'read' || (event.isError && event.toolName !== SHELL_TOOL)) return;
       try {
         // Disk is authoritative, including after a nonzero shell exit.
         store.syncProject(novelId);
-        if (event.toolName === 'bash') return;
+        if (event.toolName === SHELL_TOOL) return;
         const file = store.projects.relativeToolPath(novelId, event.input.path);
         const doc = store.book(store.state, novelId).documents.find(d => d.path === file);
         if (!doc) throw new Error('找不到已写入的文稿 ' + file);

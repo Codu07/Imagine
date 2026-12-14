@@ -1,23 +1,21 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const os = require('node:os');
-const path = require('node:path');
 const http = require('node:http');
-const { Store } = require('../src/main/store.cjs');
+const { desktopWorkspace } = require('./contracts/desktop-fixture.cjs');
 const { Service } = require('../src/main/service.cjs');
 const { requestBody } = require('../src/shared/providers.cjs');
 const answer = text => ({ text, calls: [], assistantMessage: { role: 'assistant', content: text } });
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
 function fixture(t, options = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'imagine-naming-'));
-  const store = new Store(dir), events = [];
+  const workspace = desktopWorkspace(t, 'naming');
+  const { openStore } = workspace;
+  const store = openStore(), events = [];
   const service = new Service(store, { available: () => true }, e => events.push(e), { generate: async () => answer('围绕灯塔与失踪信件展开悬疑情节。'), ...options });
   service.saveProvider({ name: 'mock', protocol: 'openai', model: 'writer', baseUrl: 'http://127.0.0.1:4189', maxTokens: 4096 });
   const novelId = store.state.novels[0].id, sessionId = store.createSession({ novelId });
-  t.after(() => { service.cancelAll(); fs.rmSync(dir, { recursive: true, force: true }); });
-  return { store, service, events, dir, novelId, sessionId };
+  workspace.onCleanup(() => service.cancelAll());
+  return { store, service, events, openStore, novelId, sessionId };
 }
 async function until(check) {
   for (let n = 0; n < 400; n++) { if (check()) return; await new Promise(r => setTimeout(r, 5)); }
@@ -39,7 +37,7 @@ test('Unnamed sessions open immediately; one successful turn names only its orig
   const before = structuredClone(f.store.getBook(f.novelId).messages);
   pending.resolve(answer('“灯塔失踪信件”')); await until(() => !f.service.titleJobs.size);
   assert.equal(session(f).title, '灯塔失踪信件'); assert.equal(session(f).titleSource, 'generated');
-  assert.equal(new Store(f.dir).getBook(f.novelId).sessions.find(s => s.id === f.sessionId).title, '灯塔失踪信件');
+  assert.equal(f.openStore().getBook(f.novelId).sessions.find(s => s.id === f.sessionId).title, '灯塔失踪信件');
   assert.equal(f.store.getBook(f.novelId).activeSessionId, other);
   assert.deepEqual(f.store.getBook(f.novelId).messages, before);
   assert.equal(f.events.find(e => e.type === 'session-renamed').sessionId, f.sessionId);
@@ -64,7 +62,8 @@ test('Failed naming stays silent and retries only on a later successful turn, at
   await turn(f); await until(() => !f.service.titleJobs.size);
   assert.equal(session(f).title, '新会话'); assert.equal(attempts, 1);
   assert(!f.events.some(e => e.type === 'error'));
-  f.service.store = f.store = new Store(f.dir);
+  f.store.close();
+  f.service.store = f.store = f.openStore();
   await turn(f); await until(() => !f.service.titleJobs.size);
   await turn(f); assert.equal(attempts, 2); assert.equal(session(f).autoTitleAttempts, 2);
 });

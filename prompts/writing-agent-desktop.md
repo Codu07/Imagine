@@ -32,9 +32,11 @@
 
 # 3. 作品工具
 
-可用工具为 `read`、`bash`、`edit`、`write`，参数以提供的工具 schema 为准。
+当前工作环境为 {{OS}}。查询作品时，调用 `{{SHELL_TOOL}}` 工具并使用 {{SHELL}} 命令。每次调用都从当前作品根目录开始。即使历史对话曾使用其他系统，也按本次工作环境选择命令。
 
-- `bash` 只用于查询，修改文稿用 `edit` 或 `write`。
+可用工具为 `read`、`{{SHELL_TOOL}}`、`edit`、`write`，参数以提供的工具 schema 为准。文件工具的 path 使用作品内的相对路径，目录分隔符用 `/`。
+
+- `{{SHELL_TOOL}}` 只用于查询，修改文稿用 `edit` 或 `write`。
 - `read` 读取文件，长文件按 offset / limit 分页；搜索片段不能替代完整上下文。
 - `edit` 使用 path 和 edits 数组，每项 oldText / newText 表示一次精确替换。匹配失败时重新读取后修正。
 - `write` 使用 path 和完整 content 创建或覆盖文件；局部修改优先用 edit。

@@ -4,7 +4,7 @@ Electron 小说创作桌面应用。三栏工作台：小说列表、AI 对话�
 
 ## 运行与打包
 
-环境：Node.js 22 或更新版本、npm。当前已在 macOS Apple Silicon 开发和验证。
+本地开发需要 Node.js 22 或更新版本和 npm。Windows 上的写作 Agent 使用 PowerShell，优先使用 PowerShell 7，也支持系统自带的 Windows PowerShell。Windows 和 Linux 运行检索测试前，请安装 ripgrep 并确认终端能执行 `rg --version`。
 
 ```sh
 npm ci
@@ -53,9 +53,9 @@ npm run dist  # macOS arm64 zip
 
 ## 桌面 Agent（Pi SDK）
 
-桌面对话使用 Pi Coding Agent SDK，加载 `prompts/writing-agent-desktop.md`，向模型提供 `read`、`bash`、`edit`、`write` 四个原生工具。模型通过 `bash` 运行 `ls -1` 浏览目录、`rg --files` 查找文件、`rg -n -F -- '林舟' .` 检索正文。使用 `edit` 局部替换文本，使用 `write` 新建或覆盖文件。
+桌面对话使用 Pi Coding Agent SDK，加载 `prompts/writing-agent-desktop.md`。系统提示会标明当前操作系统和命令环境。Windows 提供 `powershell` 工具，使用 `Get-ChildItem -Name` 浏览目录。macOS 和 Linux 提供 `bash` 工具，使用 `ls -1` 浏览目录。三个平台都可以使用 `read` 读取文件、`edit` 局部替换文本、`write` 新建或覆盖文件。
 
-`bash` 在作品根目录启动本机 Shell，具有应用进程的访问能力。只查作品文件、只用命令做查询是对模型的提示，命令仍可能访问其他路径或修改文件。命令结束后，应用会按外部变更同步作品内的文稿。旧引擎对话继续只读封存，保留消息、思考和工具记录。
+命令工具在作品根目录启动本机 Shell，具有应用进程的访问能力。只查作品文件、只用命令做查询是对模型的提示，命令仍可能访问其他路径或修改文件。命令结束后，应用会按外部变更同步作品内的文稿。旧引擎对话继续只读封存，保留消息、思考和工具记录。
 
 实现和验证见 [Pi 技术方案](plan/pi-coding-agent-sdk.md) 与 [实施报告](plan/pi-coding-agent-sdk-implementation.md)。Android 0.6.29 已接入同版本 Pi Agent Core，使用原生 SQLite 会话与工具适配；详见 [Android Pi 对齐记录](spec/android-pi-alignment.md)。共享传输和作品领域代码继续保留。
 

@@ -3,7 +3,11 @@
 const { Store } = require('../src/main/store.cjs');
 const { Service } = require('../src/main/service.cjs');
 const [directory, point] = process.argv.slice(2);
-const kill = () => process.kill(process.pid, 'SIGKILL');
+const kill = () => {
+  // Windows reports TerminateProcess as exit code 1, also used by ordinary errors.
+  require('node:fs').writeSync(1, 'crash point: ' + point + '\n');
+  process.kill(process.pid, 'SIGKILL');
+};
 (async () => {
   const store = new Store(directory), b = store.state.novels[0];
   const service = new Service(store, { available: () => true, decrypt: s => s }, () => {}, {

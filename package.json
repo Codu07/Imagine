@@ -20,10 +20,10 @@
     "mobile:sync": "npm run mobile:build && cd mobile && cap sync",
     "mobile:apk": "node scripts/mobile-apk.cjs",
     "test:mobile": "node --test test/mobile-*.test.cjs",
-    "test:desktop": "electron scripts/smoke-desktop-performance.cjs",
+    "test:desktop": "node scripts/run-desktop-smoke.cjs scripts/smoke-desktop-performance.cjs",
     "test:mobile:ui": "electron scripts/smoke-mobile.cjs",
     "mobile:sync:android": "npm run mobile:build && cd mobile && cap sync android",
-    "test:pi:desktop": "electron scripts/smoke-pi-desktop.cjs"
+    "test:pi:desktop": "node scripts/run-desktop-smoke.cjs scripts/smoke-pi-desktop.cjs"
   },
   "devDependencies": {
     "@capacitor/cli": "8.5.2",

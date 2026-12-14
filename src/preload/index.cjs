@@ -6,5 +6,6 @@ const api = Object.fromEntries(names.map(name => [name, async input => {
   if (!result.ok) throw new Error(result.error);
   return result.value;
 }]));
+api.platform = process.platform;
 api.onEvent = listener => { const fn = (_event, data) => listener(data); ipcRenderer.on('imagine:event', fn); return () => ipcRenderer.removeListener('imagine:event', fn); };
 contextBridge.exposeInMainWorld('imagine', api);

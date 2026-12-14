@@ -1,24 +1,24 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
-const { Store } = require('../src/main/store.cjs');
+const { desktopWorkspace, linkDirectory } = require('./contracts/desktop-fixture.cjs');
 const { Service } = require('../src/main/service.cjs');
+const windows = process.platform === 'win32';
+const shellName = windows ? 'powershell' : 'bash';
+const listCommand = windows ? 'Get-ChildItem -Name' : 'ls -1';
 const vault = { available: () => true, encrypt: s => s, decrypt: s => s };
 const call = (id, name, args) => ({ id, name, arguments: JSON.stringify(args) });
 function response(calls = [], text = '完成') {
   return { text, calls, assistantMessage: { role: 'assistant', content: text, ...(calls.length ? { tool_calls: calls.map(c => ({ id: c.id, type: 'function', function: { name: c.name, arguments: c.arguments } })) } : {}) } };
 }
 function fixture(t, generate, options = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'imagine-pi-'));
-  const store = new Store(dir), service = new Service(store, vault, () => {}, { generate, ...options });
+  const { dir, openStore } = desktopWorkspace(t, 'pi');
+  const store = openStore(), service = new Service(store, vault, () => {}, { generate, ...options });
   service.saveProvider({ name: 'mock', protocol: 'openai', model: 'test', baseUrl: 'http://localhost:4189', maxTokens: 4096 });
   const novelId = store.state.novels[0].id, sessionId = service.createSession({ novelId, title: '测试' });
-  const f = { store, service, dir, novelId, sessionId };
-  t.after(() => { f.store.close(); fs.rmSync(dir, { recursive: true, force: true }); });
-  return f;
+  return { openStore, store, service, dir, novelId, sessionId };
 }
 async function run(f, extra = {}, onEvent = () => {}) {
   const idle = new Promise(resolve => { f.service.emit = event => { onEvent(event); if (event.type === 'idle') resolve(); }; });
@@ -29,17 +29,36 @@ async function run(f, extra = {}, onEvent = () => {}) {
 const book = f => f.store.getBook(f.novelId);
 const user = f => book(f).messages.filter(m => m.sessionId === f.sessionId && m.role === 'user').at(-1);
 
-function assertBashGuidance(system, tools) {
-  const bash = tools.find(t => t.name === 'bash');
-  const schema = bash.parameters ?? bash.input_schema;
+test('desktop prompts identify the current OS and its shell before inserting user text', async () => {
+  const { writingPrompt } = await import('../src/main/agent/writing-resources.mjs');
+  for (const [platform, os, shell] of [
+    ['win32', 'Windows', 'PowerShell'], ['darwin', 'macOS', 'Bash'], ['linux', 'Linux', 'Bash'],
+  ]) {
+    const prompt = writingPrompt('书名 {{SHELL_TOOL}}', '保留 {{OS}}', platform);
+    assert.ok(prompt.includes('当前工作环境为 ' + os));
+    assert.ok(prompt.includes('使用 ' + shell + ' 命令'));
+    assert.ok(prompt.includes('调用 `' + shell.toLowerCase() + '` 工具'));
+    assert.doesNotMatch(prompt, platform === 'win32' ? /\bbash\b/i : /\bpowershell\b/i);
+    assert.ok(prompt.includes('书名 {{SHELL_TOOL}}'));
+    assert.ok(prompt.endsWith('保留 {{OS}}'));
+  }
+});
+
+function assertShellGuidance(system, tools) {
+  assert.deepEqual(tools.map(t => t.name).sort(), ['read', shellName, 'edit', 'write'].sort());
+  const shell = tools.find(t => t.name === shellName);
+  const schema = shell.parameters ?? shell.input_schema;
   assert.deepEqual(schema.required, ['command']);
   assert.equal(schema.properties.timeout.type, 'number');
-  assert.match(bash.description, /stdout and stderr/);
-  assert.match(bash.description, /查找文件和检索文本/);
-  assert.ok(bash.description.includes("rg --files -g '*.md' -- '正文'"));
-  assert.ok(bash.description.includes("rg -n -F -- '林舟' ."));
-  assert.ok(bash.description.includes("rg -n -- '林舟|林船' '正文'"));
-  assert.doesNotMatch(system, /rg --files|rg -n|ls -1/);
+  assert.match(system, windows ? /使用 PowerShell 命令/ : /使用 Bash 命令/);
+  assert.match(shell.description, /stdout and stderr/);
+  assert.match(shell.description, /查找文件和检索文本/);
+  assert.match(shell.description, windows ? /Get-ChildItem/ : /ls -1/);
+  assert.doesNotMatch(shell.description, windows ? /ls -1|\bbash\b/i : /Get-ChildItem|PowerShell/);
+  assert.ok(shell.description.includes("rg --files -g '*.md' -- '正文'"));
+  assert.ok(shell.description.includes("rg -n -F -- '林舟' ."));
+  assert.ok(shell.description.includes("rg -n -- '林舟|林船' '正文'"));
+  assert.doesNotMatch(system, /rg --files|rg -n|ls -1|Get-ChildItem/);
 }
 
 test('Pi edit and write update the manuscript and preview without creating versions', async t => {
@@ -48,12 +67,15 @@ test('Pi edit and write update the manuscript and preview without creating versi
     assert.match(context.system, /小说创作助理/);
     assert.doesNotMatch(context.system, /版本会自动记录|回滚/);
     assert.doesNotMatch(context.system, /You are an expert coding|coding assistant|CLAUDE\.md/);
-    assert.deepEqual(context.tools.map(t => t.name).sort(), ['bash', 'edit', 'read', 'write']);
-    assertBashGuidance(context.system, context.tools);
+    assertShellGuidance(context.system, context.tools);
     if (++n === 1) return response([call('w', 'write', { path: '正文/测试.md', content: '海雾来了。' })], '开始写作');
     assert.ok(context.messages.some(m => m.role === 'tool'));
     if (n === 2) return response([call('e', 'edit', { path: '正文/测试.md', edits: [{ oldText: '来了', newText: '散去' }] })], '修改');
-    if (n === 3) return response([call('r', 'read', { path: '正文/测试.md' }), call('l', 'bash', { command: 'ls -1 正文' })]);
+    if (n === 3) return response([
+      call('r', 'read', { path: path.join('正文', '测试.md') }),
+      call('l', shellName, { command: windows ? "Get-ChildItem -LiteralPath '正文' -Name" : 'ls -1 正文' }),
+    ]);
+    assert.match(context.messages.find(m => m.tool_call_id === 'r').content, /海雾散去/);
     assert.match(context.messages.find(m => m.tool_call_id === 'l').content, /测试\.md/);
     return response([], '已写好。');
   });
@@ -81,7 +103,7 @@ test('Pi histories survive restart and do not depend on SQLite transcript projec
   await run(f, { text: '第一轮问题' });
   assert.equal(user(f).status, 'done', user(f).error);
   f.store.transact(state => { const b = f.store.book(state, f.novelId); b.messages = []; b.agentRuns = []; });
-  f.store.close(); f.store = new Store(f.dir);
+  f.store.close(); f.store = f.openStore();
   f.service = new Service(f.store, vault, () => {}, { generate: async (_p, _k, c) => { context = c; return response([], '第二轮回复'); } });
   await f.service.initialize();
   assert.equal(user(f).text, '第一轮问题');
@@ -91,7 +113,8 @@ test('Pi histories survive restart and do not depend on SQLite transcript projec
   assert.equal(context.messages.filter(m => m.role === 'assistant').length, 1);
 });
 
-test('resuming a six-tool Pi conversation refreshes desktop tools and instructions', async t => {
+const oldShell = windows ? 'bash' : 'powershell';
+for (const oldTools of [['ls', 'find', 'grep'], [oldShell]]) test(`resuming a Pi conversation replaces ${oldTools.join(', ')} with the current shell`, async t => {
   let context;
   const f = fixture(t, async (_p, _k, c) => { context = c; return response(); });
   await run(f, { text: '之前的讨论' });
@@ -99,16 +122,15 @@ test('resuming a six-tool Pi conversation refreshes desktop tools and instructio
   const file = path.join(f.dir, 'pi/sessions', f.novelId, meta.piFile);
   const entries = fs.readFileSync(file, 'utf8').trimEnd().split('\n').map(JSON.parse);
   const system = entries.filter(e => e.message?.role === 'system').map(e => e.message);
-  system.find(m => m.sections?.preamble).sections.preamble = '旧版六工具说明';
-  const declaration = system.find(m => m.toolsAdded?.some(t => t.name === 'bash'));
-  declaration.toolsAdded = declaration.toolsAdded.filter(t => t.name !== 'bash').concat(
-    ['ls', 'find', 'grep'].map(name => ({ name, description: name, parameters: { type: 'object', properties: {} } })));
+  system.find(m => m.sections?.preamble).sections.preamble = '旧版工具说明 ' + oldTools.join(', ');
+  const declaration = system.find(m => m.toolsAdded?.some(t => t.name === shellName));
+  declaration.toolsAdded = declaration.toolsAdded.filter(t => t.name !== shellName).concat(
+    oldTools.map(name => ({ name, description: name, parameters: { type: 'object', properties: {} } })));
   fs.writeFileSync(file, entries.map(e => JSON.stringify(e)).join('\n') + '\n');
   await run(f, { text: '继续讨论' });
   assert.equal(user(f).status, 'done', user(f).error);
-  assert.deepEqual(context.tools.map(t => t.name).sort(), ['bash', 'edit', 'read', 'write']);
-  assertBashGuidance(context.system, context.tools);
-  assert.doesNotMatch(context.system, /旧版六工具说明/);
+  assertShellGuidance(context.system, context.tools);
+  assert.doesNotMatch(context.system, /旧版工具说明/);
   assert.match(JSON.stringify(context.messages), /之前的讨论/);
 });
 
@@ -126,20 +148,20 @@ test('Pi edit resend creates a durable branch without undoing manuscript edits',
   assert.match(raw, /旧问题/); assert.match(raw, /新问题/);
 });
 
-test('native bash searches the current work with bundled rg and skips internal history', async t => {
+test('native shell searches the current work with rg and skips internal history', async t => {
   let n = 0;
   const f = fixture(t, async (_p, _k, context) => {
     if (++n === 1) return response([
-      call('g', 'bash', { command: "rg -n -F -- '独特标记' .", timeout: 10 }),
-      call('f', 'bash', { command: "rg --files -g '*.md' -- ." }),
-      call('gd', 'bash', { command: "rg -n -- '独特标记|另一个' '资料 目录' | head -n 1" }),
+      call('g', shellName, { command: "rg -n -F -- '独特标记' .", timeout: 10 }),
+      call('f', shellName, { command: "rg --files -g '*.md' -- ." }),
+      call('gd', shellName, { command: "rg -n -- '独特标记|另一个' '资料 目录' | " + (windows ? 'Select-Object -First 1' : 'head -n 1') }),
     ]);
     const results = context.messages.filter(m => m.role === 'tool');
     assert.equal(results.length, 3);
-    assert.match(results[0].content, /资料 目录\/搜索\.md:1:独特标记/);
-    assert.doesNotMatch(JSON.stringify(results), /内部秘密|\.imagine\//);
-    assert.match(results[1].content, /资料 目录\/搜索\.md/);
-    assert.match(results[2].content, /资料 目录\/搜索\.md:1:独特标记/);
+    assert.match(results[0].content, /资料 目录[\\/]搜索\.md:1:独特标记/);
+    assert.doesNotMatch(JSON.stringify(results), /内部秘密|\.imagine[\\/]/);
+    assert.match(results[1].content, /资料 目录[\\/]搜索\.md/);
+    assert.match(results[2].content, /资料 目录[\\/]搜索\.md:1:独特标记/);
     return response();
   });
   f.store.projects.write(f.novelId, '资料 目录/搜索.md', '独特标记');
@@ -150,10 +172,13 @@ test('native bash searches the current work with bundled rg and skips internal h
   assert.equal(book(f).piOperations?.length || 0, 0);
 });
 
-test('a failed bash command returns its exit status and any file change is synced once', async t => {
+test('a failed shell command returns its exit status and any file change is synced once', async t => {
+  const command = windows
+    ? "Set-Content -LiteralPath '笔记.md' -Value '临时笔记' -NoNewline -Encoding UTF8\nexit 3"
+    : "printf '临时笔记' > '笔记.md' && exit 3";
   let n = 0;
   const f = fixture(t, async (_p, _k, context) => {
-    if (++n === 1) return response([call('shell', 'bash', { command: "printf '临时笔记' > '笔记.md' && exit 3" })]);
+    if (++n === 1) return response([call('shell', shellName, { command })]);
     assert.match(context.messages.find(m => m.tool_call_id === 'shell').content, /exited with code 3/);
     assert.equal(book(f).documents.find(d => d.path === '笔记.md')?.content, '临时笔记');
     return response();
@@ -275,8 +300,11 @@ test('failed edits, unsupported files, oversized and binary writes leave the man
 for (const point of ['before', 'disk', 'synced', 'result']) test(`forced process death at ${point}: recovery repairs history and never replays a write`, async t => {
   const f = fixture(t, async () => response());
   const result = spawnSync(process.execPath, [path.join(__dirname, '../scripts/pi-crash-fixture.cjs'), f.dir, point], { timeout: 15000, encoding: 'utf8' });
-  assert.equal(result.signal, 'SIGKILL', result.stderr + result.stdout);
-  f.store.close(); f.store = new Store(f.dir);
+  assert.ifError(result.error);
+  assert.equal(result.stdout.trim(), 'crash point: ' + point, result.stderr);
+  if (process.platform === 'win32') assert.equal(result.status, 1, result.stderr);
+  else assert.equal(result.signal, 'SIGKILL', result.stderr);
+  f.store.close(); f.store = f.openStore();
   let context;
   f.service = new Service(f.store, vault, () => {}, { generate: async (_p, _k, c) => { context = c; return response(); } });
   await f.service.initialize();
@@ -298,7 +326,9 @@ test('path boundaries block traversal, symlinks and internal data', async t => {
   let n = 0;
   const f = fixture(t, async (_p, _k, context) => {
     if (++n === 1) return response([
-      call('outside', 'read', { path: '../outside.txt' }), call('internal', 'read', { path: '.imagine/project.sqlite' }), call('link', 'read', { path: '资料/link.md' }),
+      call('outside', 'read', { path: path.join('..', 'outside.txt') }),
+      call('internal', 'read', { path: path.join('.imagine', 'project.sqlite') }),
+      call('link', 'read', { path: path.join('资料', 'link.md') }),
     ]);
     const errors = context.messages.filter(m => m.role === 'tool');
     assert.equal(errors.length, 3); assert.ok(errors.every(m => /不允许/.test(m.content)));
@@ -306,8 +336,16 @@ test('path boundaries block traversal, symlinks and internal data', async t => {
     return response();
   });
   fs.writeFileSync(path.join(f.dir, 'outside.txt'), '绝密原文');
-  const dir = path.join(f.store.projects.root(f.novelId), '资料'); fs.mkdirSync(dir);
-  fs.symlinkSync(path.join(f.dir, 'outside.txt'), path.join(dir, 'link.md'));
+  const dir = path.join(f.store.projects.root(f.novelId), '资料');
+  if (process.platform === 'win32') {
+    const outside = path.join(f.dir, 'outside');
+    fs.mkdirSync(outside);
+    fs.writeFileSync(path.join(outside, 'link.md'), '绝密原文');
+    linkDirectory(outside, dir);
+  } else {
+    fs.mkdirSync(dir);
+    fs.symlinkSync(path.join(f.dir, 'outside.txt'), path.join(dir, 'link.md'));
+  }
   await run(f); assert.equal(user(f).status, 'done', user(f).error);
 });
 
@@ -342,7 +380,7 @@ test('full backup reopens with Pi tree and current manuscript; Android imports i
   await assert.rejects(importProject(zipSync({ '.imagine/project.json': strToU8(JSON.stringify(plain)) })), /Pi/);
   const folder = path.join(f.dir, 'unpacked');
   for (const [file, data] of Object.entries(unpacked)) { const to = path.join(folder, file); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, data); }
-  const other = new Store(path.join(f.dir, 'other')); t.after(() => other.close());
+  const other = f.openStore(path.join(f.dir, 'other'));
   const restored = other.openProject(folder), service = new Service(other, vault, () => {}, { generate: async () => response() });
   await service.initialize();
   assert.equal(other.getBook(restored).messages.find(m => m.role === 'user').status, 'done');
@@ -363,12 +401,11 @@ for (const protocol of ['openai', 'anthropic']) test(`Pi ${protocol} real HTTP t
       try {
         const body = JSON.parse(raw); n++;
         const tools = body.tools.map(t => t.function ?? t);
-        assert.deepEqual(tools.map(t => t.name).sort(), ['bash', 'edit', 'read', 'write']);
-        assertBashGuidance(protocol === 'anthropic' ? body.system : body.messages[0].content, tools);
+        assertShellGuidance(protocol === 'anthropic' ? body.system : body.messages[0].content, tools);
         if (n === 1) {
           first = protocol === 'anthropic'
-            ? { role: 'assistant', content: [{ type: 'thinking', thinking: '先查看目录', signature: 'test-signature' }, { type: 'tool_use', id: 'native', name: 'bash', input: { command: 'ls -1' } }] }
-            : { role: 'assistant', content: null, reasoning_content: '先查看目录', tool_calls: [{ id: 'native', type: 'function', function: { name: 'bash', arguments: JSON.stringify({ command: 'ls -1' }) } }] };
+            ? { role: 'assistant', content: [{ type: 'thinking', thinking: '先查看目录', signature: 'test-signature' }, { type: 'tool_use', id: 'native', name: shellName, input: { command: listCommand } }] }
+            : { role: 'assistant', content: null, reasoning_content: '先查看目录', tool_calls: [{ id: 'native', type: 'function', function: { name: shellName, arguments: JSON.stringify({ command: listCommand }) } }] };
         } else {
           const assistant = body.messages.find(m => m.role === 'assistant');
           if (protocol === 'anthropic') assert.deepEqual(assistant, first);
@@ -400,9 +437,9 @@ test('Pi transport rejects truncated tools and enforces response bytes, context,
   budget.store.transact(s => { s.providers[0].contextTokens = 1000; });
   await run(budget); assert.equal(user(budget).status, 'failed'); assert.match(user(budget).error, /历史未截断/);
   let count = 0;
-  const rounds = fixture(t, async () => response([call('l' + ++count, 'bash', { command: 'ls -1' })]), { maxRounds: 2 });
+  const rounds = fixture(t, async () => response([call('l' + ++count, shellName, { command: listCommand })]), { maxRounds: 2 });
   await run(rounds); assert.equal(user(rounds).status, 'failed'); assert.match(user(rounds).error, /轮次上限/); assert.equal(count, 2);
-  const tools = fixture(t, async () => response([call('l1', 'bash', { command: 'ls -1' }), call('w', 'write', { path: '资料/超限.md', content: '不得写' })]), { maxTools: 1 });
+  const tools = fixture(t, async () => response([call('l1', shellName, { command: listCommand }), call('w', 'write', { path: '资料/超限.md', content: '不得写' })]), { maxTools: 1 });
   await run(tools); assert.equal(user(tools).status, 'failed'); assert.match(user(tools).error, /工具调用上限/); assert.equal(tools.store.projects.read(tools.novelId, '资料/超限.md'), null);
 });
 

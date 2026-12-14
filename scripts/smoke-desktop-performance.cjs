@@ -9,7 +9,7 @@ const { app, BrowserWindow, ipcMain, protocol, net } = require('electron');
 const workspace = path.resolve(__dirname, '..'), root = path.resolve(process.argv[2] || workspace);
 const { Store } = require(path.join(root, 'src/main/store.cjs'));
 const { Service } = require(path.join(root, 'src/main/service.cjs'));
-const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'imagine-ui-perf-'));
+const temp = fs.mkdtempSync(path.join(process.env.IMAGINE_SMOKE_DIR || os.tmpdir(), 'imagine-ui-perf-'));
 app.setPath('userData', path.join(temp, 'electron'));
 protocol.registerSchemesAsPrivileged([{ scheme: 'imagine', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
@@ -47,10 +47,42 @@ app.whenReady().then(async () => {
   const switchTo = id => js(`switchSession(${q(novelId)},${q(id)})`);
   const emit = event => window.webContents.send('imagine:event', { novelId, sessionId: first, runId: 'stream', ...event });
   await window.loadURL('imagine://app/'); await until('!!state');
+  assert.equal(await js(`$('#prompt').placeholder`), '');
+  assert.equal(await js(`$('#context-usage').checkVisibility()`), false);
+  assert.equal(await js(`$('#context-usage').textContent`), '');
+  assert.equal(await js(`$('#model-select').checkVisibility()`), true);
+  const checkEmptyConversation = async () => {
+    await js(`$('.empty-conversation img').decode()`);
+    assert.equal(await js(`$('#chat-scroll').innerText.trim()`), 'Imagine');
+    assert.equal(await js(`$('#chat-scroll button')`), null);
+    const [area, brand, logo] = await js(`['#chat-scroll', '.empty-conversation', '.empty-conversation img'].map(s => $(s).getBoundingClientRect().toJSON())`);
+    assert.ok(logo.width > 0 && logo.height > 0);
+    assert.ok(Math.abs(brand.left + brand.width / 2 - area.left - area.width / 2) < 1);
+    assert.ok(Math.abs(brand.top + brand.height / 2 - area.top - area.height / 2) < 1);
+  };
+  await switchTo(second);
+  await checkEmptyConversation();
+  await switchTo(first);
+  assert.equal(await js(`$('.empty-conversation').checkVisibility()`), false);
+  service.saveProvider({ name: '这是用于验证窄窗口的超长模型名称', protocol: 'openai', model: 'fake', baseUrl: 'http://localhost:4189', maxTokens: 4096 });
+  await js('refresh()');
+  await until(`$('#context-usage').checkVisibility() && $('#context-usage-text').textContent === '上下文 0.8%'`);
+  assert.match(await js(`$('#context-usage').title`), /77 \/ 10,000 Token/);
+  checks.push('The empty prompt has no placeholder and context usage stays hidden until a model is connected');
   // Dispatch keyboard navigation directly to the hidden renderer without taking desktop focus.
   window.webContents.debugger.attach('1.3');
+  const highlightedRows = () => js(`$$('#books .book-row, #books .session-row')
+    .filter(row => row.checkVisibility() && getComputedStyle(row).backgroundColor !== 'rgba(0, 0, 0, 0)')
+    .map(row => row.querySelector('[data-session]')?.dataset.session || 'book')`);
   await js(`$('#prompt').value='第一段草稿'`); await switchTo(second);
+  assert.deepEqual(await highlightedRows(), [second]);
+  await js(`$('[data-collapse]').click()`);
+  assert.deepEqual(await highlightedRows(), []);
+  await js(`$('[data-collapse]').click()`);
+  assert.deepEqual(await highlightedRows(), [second]);
   await js(`$('#prompt').value='第二段草稿'`); await switchTo(first);
+  assert.deepEqual(await highlightedRows(), [first]);
+  checks.push('Only the current conversation is highlighted when switching sessions or expanding a book');
   assert.equal(await js(`$('#prompt').value`), '第一段草稿');
   waits.getState = 90;
   await js(`Promise.all([switchSession(${q(novelId)},${q(second)}),switchSession(${q(novelId)},${q(first)})])`);
@@ -84,6 +116,8 @@ app.whenReady().then(async () => {
   await until(`activeSessionId !== ${q(first)} && document.activeElement === $('#prompt')`);
   assert.equal(counts.selectSession, selectsBefore);
   assert.equal(await js(`$('#session-name').textContent`), '新会话');
+  await checkEmptyConversation();
+  checks.push('Empty conversations show only the centered Imagine logo and name with or without a configured model');
   checks.push('new session opens and focuses input without a redundant selection transaction');
   await switchTo(first); await delay(350);
   const contextBefore = counts.contextUsage;
@@ -114,13 +148,18 @@ app.whenReady().then(async () => {
   store.initRun(novelId, liveMessage, 'openai', []);
   const live = { id: 'stream', novelId, sessionId: first, messageId: liveMessage, round: 1, phase: '生成中', text: '', reasoning: '' };
   service.runs.set(novelId, live); await js('refresh()');
-  assert.equal(await js(`getComputedStyle($('#send')).borderRadius`), '50%', 'stop button should retain its circular shape');
+  assert.equal(await js(`getComputedStyle($('#send.running')).borderRadius`), '9px', 'stop button should retain its rounded corners');
   await js(`globalThis.markdownCalls=0; globalThis.savedRender=ImagineMarkdown.render; ImagineMarkdown.render=(...args)=>{markdownCalls++;return savedRender(...args)}; void 0;`);
   for (let i = 0; i < 200; i++) emit({ type: 'delta', delta: '字' });
   live.text = '字'.repeat(200);
   for (let i = 0; i < 80; i++) emit({ type: 'reasoning', delta: '思' });
   live.reasoning = '思'.repeat(80);
   await until(`$('#stream-text')?.textContent.trim().length===200`);
+  const replyTypography = selector => js(`(() => {
+    const style = getComputedStyle($(${q(selector)}));
+    return [parseFloat(style.fontSize), parseFloat(style.lineHeight)];
+  })()`);
+  assert.deepEqual(await replyTypography('#stream-text'), await replyTypography('.agent-reply:not(.stream-text)'));
   const streamRenders = await js('markdownCalls'); assert.ok(streamRenders < 20, 'stream events painted separately: ' + streamRenders);
   assert.equal(await js(`!!$('#live-thinking-text')`), false, 'collapsed live reasoning created hidden Markdown nodes');
   const refreshBefore = counts.getState;
@@ -139,6 +178,47 @@ app.whenReady().then(async () => {
       viewport: innerWidth, saved: localStorage.getItem('imagine.layout.v1')};
   })()`);
   const closeTo = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1, actual + ' differs from ' + expected);
+  const checkReadingColumn = async expectedSize => {
+    const [column, question, reply] = await js(`['#messages','.message.user .message-body','.agent-reply'].map(s => $(s).getBoundingClientRect().toJSON())`);
+    const [size, line] = await replyTypography('.agent-reply');
+    assert.equal(size, expectedSize);
+    assert.ok(line >= size * 1.8 && reply.width <= 704);
+    closeTo(question.right, column.right);
+    closeTo(reply.left, column.left);
+    assert.ok(question.width < column.width);
+    assert.equal(await js(`$('#chat-scroll').scrollWidth <= $('#chat-scroll').clientWidth + 1`), true);
+  };
+  await checkReadingColumn(14);
+  const checkComposer = async () => {
+    const [model, usage, send, form, pane] = await js(`['#model-select','#context-usage','#send','#chat-form','#chat-panel'].map(s => $(s).getBoundingClientRect().toJSON())`);
+    assert.ok(usage.width > 0 && model.right < usage.left && usage.right < send.left && send.right <= form.right);
+    closeTo(usage.top + usage.height / 2, send.top + send.height / 2);
+    assert.ok(pane.bottom - form.bottom <= 12);
+  };
+  await checkComposer();
+  const icons = await js(`[...document.querySelectorAll('.tree-add, .session-more')].map(button => {
+    const row = button.parentElement.getBoundingClientRect(), icon = button.querySelector('svg').getBoundingClientRect();
+    return { x: icon.left + icon.width / 2, offset: icon.top + icon.height / 2 - row.top - row.height / 2 };
+  })`);
+  assert.ok(icons.length > 1);
+  for (const icon of icons) { closeTo(icon.x, icons[0].x); closeTo(icon.offset, 0); }
+  checks.push('Add and overflow icons share one column and stay vertically centered in their rows');
+  const checkWordmark = async (brand, header) => {
+    const [logo, bar] = await js(`[${q(brand)}, ${q(header)}].map(selector => {
+      const { top, height } = $(selector).getBoundingClientRect();
+      return { top, height };
+    })`);
+    if (process.platform === 'darwin') assert.ok(logo.top >= bar.height);
+    else {
+      closeTo(logo.top, bar.top);
+      closeTo(logo.height, bar.height);
+    }
+  };
+  await checkWordmark('.brand', '.topbar');
+  assert.equal(await js(`$('#new-book kbd').textContent`), process.platform === 'darwin' ? '⌘ N' : 'Ctrl+N');
+  const sidebarFonts = await js(`['#new-book', '#new-book kbd', '.side-label', '#book-count'].map(s => getComputedStyle($(s)).fontFamily)`);
+  assert.equal(new Set(sidebarFonts).size, 1);
+  if (process.platform === 'win32') assert.match(sidebarFonts[0], /^"Microsoft YaHei UI"/);
   const dragDivider = async (selector, distance, cancel = false) => {
     const point = await js(`(() => { const r = document.querySelector(${q(selector)}).getBoundingClientRect(); return {x: Math.round(r.x + r.width / 2), y: Math.round(r.y + 100)}; })()`);
     window.webContents.sendInputEvent({ type: 'mouseMove', ...point });
@@ -182,6 +262,8 @@ app.whenReady().then(async () => {
   await keyDivider(chatHandle, 'ArrowRight', true);
   closeTo((await layout()).chat, customLayout.chat);
   await js(`settings()`);
+  await checkWordmark('.preferences-brand', '.preferences-header');
+  checks.push('Workspace and settings align the sidebar wordmark with platform window controls, shortcut and count share the sidebar font');
   closeTo(await js(`$('.preferences-sidebar').getBoundingClientRect().width`), customLayout.sidebar);
   await keyDivider('#preferences-sidebar > [data-resize]', 'ArrowRight');
   await js(`leaveSettings()`);
@@ -193,18 +275,25 @@ app.whenReady().then(async () => {
   checks.push('Desktop dividers drag independently, cancel with Escape, support keyboard adjustments and persist across settings and reload');
   window.setContentSize(920, 680); await delay(100);
   const narrowLayout = await layout();
+  // Windows may round the requested content size to a whole physical pixel.
+  assert.ok(Math.abs(narrowLayout.viewport - 920) <= 1);
   assert.ok(narrowLayout.chat >= 319 && narrowLayout.preview >= 319);
   closeTo(narrowLayout.sidebar + narrowLayout.chat + narrowLayout.preview, narrowLayout.viewport);
   assert.equal(narrowLayout.saved, savedLayout.saved, 'narrow windows must not replace preferred widths');
   await keyDivider(sidebarHandle, 'End');
-  closeTo((await layout()).sidebar, 280);
+  closeTo((await layout()).sidebar, narrowLayout.viewport - 2 * 320);
   await keyDivider(chatHandle, 'Home');
   closeTo((await layout()).chat, 320);
+  await checkReadingColumn(13);
+  checks.push('Conversation text adapts to the reading width and streaming preserves the final typography');
+  await checkComposer();
+  checks.push('Inline usage stays left of Send without wrapping or covering the model picker even at 320px');
   await resetDivider(sidebarHandle); await resetDivider(chatHandle);
-  closeTo((await layout()).sidebar, 195);
+  closeTo((await layout()).sidebar, 184);
+  assert.equal(await js(`$('#new-book').scrollWidth <= $('#new-book').clientWidth`), true);
   await js(`$('#focus').click()`);
   assert.equal(await js(`$('[data-resize="chat"]').getClientRects().length`), 0);
-  closeTo(await js(`$('.preview-panel').getBoundingClientRect().width`), 920);
+  closeTo(await js(`$('.preview-panel').getBoundingClientRect().width`), narrowLayout.viewport);
   await js(`$('#focus').click()`);
   window.setContentSize(800, 680); await delay(100);
   assert.equal(await js(`$('[data-resize="chat"]').getClientRects().length`), 0);
@@ -228,7 +317,7 @@ app.whenReady().then(async () => {
   window.webContents.reload(); await until(`!!state && !!window.ImagineLayout`);
   assert.equal(await js(`ImagineAppearance.get().theme`), 'github-dark');
   assert.deepEqual(await js(`JSON.parse(localStorage.getItem('imagine.appearance.v1'))`), {theme:'github-dark'});
-  assert.deepEqual(await js(`['html','#prompt','.message-body .prose','#document .prose'].map(selector=>getComputedStyle($(selector)).fontSize)`), ['14px','14px','14px','14px']);
+  assert.deepEqual(await js(`['html','#prompt','.message-body .prose','#document .prose'].map(selector=>getComputedStyle($(selector)).fontSize)`), ['14px','13px','13px','14px']);
   assert.equal(await js(`getComputedStyle($('[data-activity]>summary')).fontSize`), '13px');
   assert.equal(await js(`getComputedStyle(document.documentElement).getPropertyValue('--code-font-size').trim()`), '12px');
   await js(`settings();$('#nav-appearance').click()`);
@@ -237,10 +326,10 @@ app.whenReady().then(async () => {
   const appearanceOut = path.join(workspace,'spec/validation/appearance');fs.mkdirSync(appearanceOut,{recursive:true});
   fs.writeFileSync(path.join(appearanceOut,'theme-only-settings.png'),(await window.webContents.capturePage()).toPNG());
   await js(`leaveSettings()`);
-  checks.push('Old customized font settings are discarded without changing theme; UI, conversation and document use 14px, activity 13px and code 12px; appearance only offers themes');
-  for (const [theme, scheme, canvas, sidebar, surface] of [
-    ['github-light', 'light', 'rgb(255, 255, 255)', 'rgb(246, 248, 250)', 'rgb(255, 255, 255)'],
-    ['github-dark', 'dark', 'rgb(13, 17, 23)', 'rgb(1, 4, 9)', 'rgb(21, 27, 35)']
+  checks.push('Old font settings are discarded while preserving theme, with 13px prompts and activity, 14px UI and document, and 12px code');
+  for (const [theme, scheme, canvas, sidebar, paper, surface] of [
+    ['github-light', 'light', 'rgb(243, 245, 247)', 'rgb(236, 239, 243)', 'rgb(255, 255, 255)', 'rgb(255, 255, 255)'],
+    ['github-dark', 'dark', 'rgb(11, 15, 20)', 'rgb(16, 22, 29)', 'rgb(21, 27, 35)', 'rgb(28, 36, 46)']
   ]) {
     await js(`settings(); $('#nav-appearance').click(); $('[name="appearance-theme"][value="${theme}"]').click();`);
     assert.equal(await js(`$$('[name="appearance-theme"]').length`), 5);
@@ -250,7 +339,7 @@ app.whenReady().then(async () => {
     await js(`leaveSettings()`);
     assert.equal(await js(`getComputedStyle(document.body).backgroundColor`), canvas);
     assert.equal(await js(`getComputedStyle($('#sidebar')).backgroundColor`), sidebar);
-    assert.equal(await js(`getComputedStyle($('.preview-panel')).backgroundColor`), canvas);
+    assert.equal(await js(`getComputedStyle($('.preview-panel')).backgroundColor`), paper);
     await js(`openFileMenu()`);
     assert.equal(await js(`getComputedStyle($('#document-menu')).backgroundColor`), surface);
     await js(`closeFileMenu(); settings(); modelEditor();`);
@@ -271,27 +360,29 @@ app.whenReady().then(async () => {
   window.setContentSize(1480, 900); await delay(100);
   await js(`state.novels = Array.from({length: 14}, (_, i) => ({...structuredClone(state.novels[0]), id: 'scroll-fixture-' + i})); renderBooks(); $('#prompt').focus();`);
   const thumbColor = () => js(`getComputedStyle($('#books'), '::-webkit-scrollbar-thumb').backgroundColor`);
+  // Native scrolling can continue after the initial wheel or focus event.
+  const waitForIdleScrollbar = () => until(`!$('#books').classList.contains('scrollbar-visible')`);
   const listRect = await js(`(() => { const r = $('#books').getBoundingClientRect(); return {x: Math.round(r.x), y: Math.round(r.y), right: Math.round(r.right), width: $('#books').clientWidth}; })()`);
   for (const theme of ['dark', 'light', 'github-light', 'github-dark']) {
     window.webContents.sendInputEvent({type: 'mouseMove', x: 1000, y: 20});
     await js(`ImagineAppearance.update({theme: '${theme}'}); $('#books').scrollTop = 0; void 0;`);
-    await delay(1050);
+    await until(`$('#books').scrollTop === 0 && !$('#books').classList.contains('scrollbar-visible')`);
     assert.equal(await thumbColor(), 'rgba(0, 0, 0, 0)');
     window.webContents.sendInputEvent({type: 'mouseMove', x: listRect.x + 70, y: listRect.y + 80});
     await until(`$('#books').classList.contains('scrollbar-visible')`);
     assert.notEqual(await thumbColor(), 'rgba(0, 0, 0, 0)');
-    await delay(1050);
+    await waitForIdleScrollbar();
     assert.equal(await thumbColor(), 'rgba(0, 0, 0, 0)', 'stationary pointer should not keep the scrollbar visible');
     window.webContents.sendInputEvent({type: 'mouseWheel', x: listRect.x + 70, y: listRect.y + 80, deltaX: 0, deltaY: -200});
     await until(`$('#books').scrollTop > 0 && $('#books').classList.contains('scrollbar-visible')`);
     assert.notEqual(await thumbColor(), 'rgba(0, 0, 0, 0)');
     assert.equal(await js(`$('#books').clientWidth`), listRect.width, 'showing scrollbar must not shift content');
-    assert.equal(await js(`getComputedStyle($('#send')).borderRadius`), '50%');
+    assert.equal(await js(`getComputedStyle($('#send:not(.running)')).borderRadius`), '9px');
     assert.equal(await js(`$('#send').offsetWidth === $('#send').offsetHeight`), true);
   }
   await js(`$('#books').scrollTop = 0; document.activeElement.blur(); $('#books .book-branch:last-child .session-link').focus();`);
   await until(`$('#books').scrollTop > 0 && $('#books').classList.contains('scrollbar-visible')`);
-  await delay(1050);
+  await waitForIdleScrollbar();
   assert.equal(await thumbColor(), 'rgba(0, 0, 0, 0)', 'retained keyboard focus should not keep the scrollbar visible');
   // A native scrollbar drag must stay visible even when its idle timer expires mid-drag.
   await js(`$('#books').scrollTop = 0`); await delay(50);
@@ -304,12 +395,14 @@ app.whenReady().then(async () => {
   assert.notEqual(await thumbColor(), 'rgba(0, 0, 0, 0)', 'held scrollbar thumb should stay visible');
   window.webContents.sendInputEvent({type: 'mouseUp', x: listRect.right - 4, y: listRect.y + 90, button: 'left', clickCount: 1});
   window.webContents.sendInputEvent({type: 'mouseMove', x: 1000, y: 20});
-  await delay(1050);
+  await waitForIdleScrollbar();
   assert.equal(await thumbColor(), 'rgba(0, 0, 0, 0)');
-  checks.push('Sidebar scrollbars auto-hide after idle even with hover/focus, reappear for scrolling, keep native dragging and stable widths; send/stop controls are circular across themes');
+  checks.push('Sidebar scrollbars auto-hide after idle even with hover/focus, reappear for scrolling, keep native dragging and stable widths; send and stop controls have rounded corners');
   const report = { capturedAt: new Date().toISOString(), sourceRoot: root, electron: process.versions.electron, checks, note: 'Hidden isolated Electron, synthetic events and composition; no native IME, physical paint or real model validation.' };
   fs.writeFileSync(path.resolve(process.argv[3] || path.join(workspace, 'spec/validation/desktop-performance-ui-smoke.json')), JSON.stringify(report, null, 2) + '\n');
   console.log(JSON.stringify(report, null, 2));
 }).catch(error => { console.error(error.stack); process.exitCode = 1; }).finally(() => {
-  if (window && !window.isDestroyed()) window.destroy(); store?.close(); fs.rmSync(temp, { recursive: true, force: true }); app.exit(process.exitCode || 0);
+  if (window && !window.isDestroyed()) window.destroy();
+  store?.close();
+  app.exit(process.exitCode || 0);
 });

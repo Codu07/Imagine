@@ -1,5 +1,6 @@
 'use strict';
 const fs = require('node:fs');
+const path = require('node:path');
 // Native notifications are coalesced; the periodic scan also recovers missed events
 // and disconnected/reconnected external volumes.
 class ProjectWatch {
@@ -26,8 +27,9 @@ class ProjectWatch {
       if (!this.watchers.has(b.id)) try {
         const root = this.store.projects.root(b.id);
         const watcher = fs.watch(root, { recursive: true }, (_event, name) => {
-          if (name && (String(name).startsWith('.imagine/') || String(name).includes('.imagine-'))) return;
-          this.store.invalidateFileCache(b.id, name);
+          const file = name?.split(path.sep).join('/');
+          if (file?.startsWith('.imagine/') || file?.includes('.imagine-')) return;
+          this.store.invalidateFileCache(b.id, file);
           clearTimeout(this.pending.get(b.id));
           this.pending.set(b.id, setTimeout(() => { this.pending.delete(b.id); if (this.store.state.novels.some(n => n.id === b.id && !n.deletedAt)) this.sync(b.id); }, 350));
         });

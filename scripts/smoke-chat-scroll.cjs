@@ -9,7 +9,7 @@ const { app, BrowserWindow, ipcMain, protocol, net } = require('electron');
 const workspace = path.resolve(__dirname, '..'), root = path.resolve(process.argv[2] || workspace);
 const { Store } = require(path.join(root, 'src/main/store.cjs'));
 const { Service } = require(path.join(root, 'src/main/service.cjs'));
-const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'imagine-chat-scroll-'));
+const temp = fs.mkdtempSync(path.join(process.env.IMAGINE_SMOKE_DIR || os.tmpdir(), 'imagine-chat-scroll-'));
 const reportPath = path.resolve(process.argv[3] || path.join(workspace, 'spec/validation/chat-scroll.json'));
 app.setPath('userData', path.join(temp, 'electron'));
 protocol.registerSchemesAsPrivileged([{ scheme: 'imagine', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
@@ -39,7 +39,8 @@ app.whenReady().then(async () => {
     if (!['index.html', 'provider-config.js', 'app.js', 'layout.js', 'appearance.js', 'dropdown.js', 'markdown.js', 'vendor/markdown-it.min.js', 'style.css', 'icon.png'].includes(file)) return new Response('Not found', { status: 404 });
     return net.fetch(pathToFileURL(path.join(root, file === 'provider-config.js' ? 'src/shared/provider-config.js' : 'src/renderer/' + file)).href);
   });
-  window = new BrowserWindow({ show: false, width: 1480, height: 900, webPreferences: { preload: path.join(root, 'src/preload/index.cjs'), sandbox: true, contextIsolation: true, backgroundThrottling: false } });
+  // Hidden Windows surfaces need an active compositor to receive native wheel input.
+  window = new BrowserWindow({ show: false, width: 1480, height: 900, webPreferences: { offscreen: process.platform === 'win32', preload: path.join(root, 'src/preload/index.cjs'), sandbox: true, contextIsolation: true, backgroundThrottling: false } });
   const js = code => window.webContents.executeJavaScript(code);
   const until = async code => { for (let n = 0; n < 120; n++) { if (await js(code)) return; await delay(25); } throw new Error('Timed out: ' + code); };
   const check = async (name, fn) => { try { const evidence = await fn(); checks.push({ name, passed: true, evidence }); } catch (error) { checks.push({ name, passed: false, error: error.message }); } };
@@ -48,7 +49,8 @@ app.whenReady().then(async () => {
     const point = await js(`(() => {const r=$(${JSON.stringify(selector)}).getBoundingClientRect(),s=$('#chat-scroll').getBoundingClientRect();return {x:Math.round(r.left+40),y:Math.round((Math.max(r.top,s.top)+Math.min(r.bottom,s.bottom))/2)};})()`);
     window.webContents.sendInputEvent({ type: 'mouseMove', ...point });
     window.webContents.sendInputEvent({ type: 'mouseWheel', ...point, deltaX: 0, deltaY });
-    await delay(160);
+    // Wait for the wheel animation to settle before comparing scroll positions.
+    await delay(process.platform === 'win32' ? 500 : 160);
   };
   await window.loadURL('imagine://app/'); await until(`!!state && $$('[data-activity]').length === 16`);
   for (const kind of ['tool', 'thought']) {
@@ -138,5 +140,7 @@ app.whenReady().then(async () => {
   console.log(JSON.stringify(report, null, 2));
   assert.ok(checks.every(c => c.passed), 'Chat scroll regression failed');
 }).catch(error => { console.error(error.stack); exitCode = 1; }).finally(() => {
-  window?.destroy(); store?.close(); fs.rmSync(temp, { recursive: true, force: true }); app.exit(exitCode);
+  window?.destroy(); store?.close();
+  if (!process.env.IMAGINE_SMOKE_DIR) fs.rmSync(temp, { recursive: true, force: true });
+  app.exit(exitCode);
 });

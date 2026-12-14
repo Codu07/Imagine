@@ -1,6 +1,7 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {fixture}=require('./contracts/mobile-fixture.cjs');
+const { desktopWorkspace } = require('./contracts/desktop-fixture.cjs');
 const {Repository}=require('../src/shared/repository.cjs');
 const {MobileAgent}=require('../src/shared/mobile-agent.cjs');
 const pi=require('../src/shared/mobile-pi-session.cjs');
@@ -69,9 +70,9 @@ test('Pi ZIP branches continue in desktop SDK and return to Android with remappe
  const first=await run(f,a,{text:'旧问题'});await run(f,a,{text:'新问题',editMessageId:first.mid});
  const {exportProject,importProject}=await import('../src/mobile/exchange.js');const original=(await f.repo.book(f.id)).book;
  const bytes=await exportProject(original);const imported=await importProject(bytes);assert.notEqual(imported.id,original.id);assert.match(JSON.stringify(imported.piEntries),/旧问题/);
- const dir=fs.mkdtempSync(path.join(os.tmpdir(),'imagine-mobile-pi-roundtrip-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const { dir, openStore } = desktopWorkspace(t, 'mobile-pi-roundtrip');
  const folder=path.join(dir,'project');for(const [name,data]of Object.entries(unzipSync(bytes))){const file=path.join(folder,name);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,data);}
- const {Store}=require('../src/main/store.cjs'),{Service}=require('../src/main/service.cjs'),{projectBackup}=require('../src/main/project-backup.cjs');const store=new Store(path.join(dir,'data'));t.after(()=>store.close());
+ const {Service}=require('../src/main/service.cjs'),{projectBackup}=require('../src/main/project-backup.cjs');const store = openStore(path.join(dir, 'data'));
  let seen;const service=new Service(store,{available:()=>true,encrypt:s=>s,decrypt:s=>s},()=>{},{generate:async(p,k,c)=>{seen=c;return result([],'桌面续写回复');}});
  service.saveProvider({...provider,baseUrl:'http://localhost',apiKey:'test'});const id=store.openProject(folder);await service.initialize();
  const sid=store.getBook(id).activeSessionId;await new Promise(resolve=>{service.emit=e=>{if(e.type==='idle')resolve();};service.start({novelId:id,sessionId:sid,text:'桌面接着讨论'});});
