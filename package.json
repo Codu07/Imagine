@@ -1,0 +1,85 @@
+{
+  "name": "imagine-desktop",
+  "productName": "Imagine",
+  "version": "0.6.37",
+  "description": "AI 小说创作工作台",
+  "author": "Imagine",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/main/index.cjs",
+  "scripts": {
+    "start": "electron .",
+    "icons": "node scripts/generate-icons.cjs",
+    "icons:android": "node scripts/sync-android-icon.cjs",
+    "check": "node scripts/check.cjs",
+    "test": "node --test test/*.test.cjs",
+    "pack": "electron-builder --dir --mac --arm64",
+    "dist": "electron-builder --mac zip --arm64",
+    "mobile:build": "vite build --config mobile/vite.config.mjs",
+    "mobile:dev": "npm run mobile:build && vite preview --config mobile/vite.config.mjs --host 127.0.0.1 --port 5187",
+    "mobile:sync": "npm run mobile:build && cd mobile && cap sync",
+    "mobile:apk": "node scripts/mobile-apk.cjs",
+    "test:mobile": "node --test test/mobile-*.test.cjs",
+    "test:desktop": "electron scripts/smoke-desktop-performance.cjs",
+    "test:mobile:ui": "electron scripts/smoke-mobile.cjs",
+    "mobile:sync:android": "npm run mobile:build && cd mobile && cap sync android",
+    "test:pi:desktop": "electron scripts/smoke-pi-desktop.cjs"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.5.2",
+    "electron": "44.4.5",
+    "electron-builder": "26.15.3",
+    "markdown-it": "15.0.2",
+    "vite": "7.3.6"
+  },
+  "build": {
+    "appId": "studio.imagine.desktop",
+    "productName": "Imagine",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "src/**/*",
+      "prompts/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "mac": {
+      "category": "public.app-category.productivity",
+      "identity": null,
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.icns"
+    },
+    "extraResources": [
+      {
+        "from": "resources/pi-bin/darwin-arm64",
+        "to": "pi-bin"
+      },
+      {
+        "from": "resources/pi-LICENSE",
+        "to": "licenses/pi-LICENSE"
+      }
+    ]
+  },
+  "dependencies": {
+    "@capacitor/android": "8.5.2",
+    "@capacitor/app": "8.1.1",
+    "@capacitor/core": "8.5.2",
+    "@capacitor/filesystem": "8.1.3",
+    "@capacitor/ios": "8.5.2",
+    "@capacitor/keyboard": "8.0.5",
+    "@capacitor/share": "8.0.2",
+    "@earendil-works/pi-ai": "1.1.0",
+    "@earendil-works/pi-coding-agent": "1.1.0",
+    "fflate": "0.8.3",
+    "immer": "^10.1.1",
+    "@earendil-works/pi-agent-core": "1.1.0"
+  }
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "binary": "rg-native",
+    "version": "14.1.1",
+    "url": "https://github.com/BurntSushi/ripgrep/releases/download/14.1.1/ripgrep-14.1.1-aarch64-apple-darwin.tar.gz",
+    "sha256": "0e0cb83f5195f1f51bb8feef1fff5b0b171e82bd1db6bd35deee701a3e7102f8",
+    "archiveSha256": "24ad76777745fbff131c8fbc466742b011f925bfa4fffa2ded6def23b5b937be",
+    "launcherSha256": "fa59a57ab5346f0854531ff0b804a1c504479e0745d168679adb445d4af388d6"
+  },
+  {
+    "binary": "fd-native",
+    "version": "10.2.0",
+    "url": "https://github.com/sharkdp/fd/releases/download/v10.2.0/fd-v10.2.0-aarch64-apple-darwin.tar.gz",
+    "sha256": "2d56b0b0ecdab97af9f98daa19c41d732e3aa8ed733e4ad597eff3fdc76687ab",
+    "archiveSha256": "ae6327ba8c9a487cd63edd8bddd97da0207887a66d61e067dfe80c1430c5ae36",
+    "launcherSha256": "31ac46a83fbc5b9101055df0af7da1b00b3f7eba4c7e734d4d5cb61b70d1a9fe"
+  }
+]

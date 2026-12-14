@@ -1,0 +1,25 @@
+node_modules/
+release/
+.DS_Store
+*.log
+.env
+
+release-v*/
+
+.mobile-tools/
+mobile/www/
+mobile/android/.gradle/
+mobile/android/**/build/
+mobile/android/local.properties
+mobile/ios/App/App/public/
+mobile/ios/DerivedData/
+*.keystore
+*.jks
+
+release-mobile/
+
+# Local hosting configuration and generated UI validation artifacts
+/prototype/.openai/
+/spec/validation/**/*
+!/spec/validation/*/
+!/spec/validation/*/*.cjs

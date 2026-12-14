@@ -1,0 +1,8 @@
+#!/bin/bash
+# Preserve native arguments; internal metadata stays outside manuscript search.
+args=()
+for arg in "$@"; do
+  if [ "$arg" = "--" ]; then args+=("--glob" "!**/.imagine/**" "--glob" "!**/.git/**" "--glob" "!**/.pi/**"); fi
+  args+=("$arg")
+done
+exec "$(dirname "$0")/rg-native" "${args[@]}"

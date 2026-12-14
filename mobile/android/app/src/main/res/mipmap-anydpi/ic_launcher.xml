@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 7 fallback; use the same artwork and background as the adaptive icon. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape android:shape="rectangle"><solid android:color="@color/ic_launcher_background" /><corners android:radius="12dp" /></shape></item>
+    <item><bitmap android:src="@drawable/imagine_icon" android:gravity="fill" android:filter="true" /></item>
+</layer-list>

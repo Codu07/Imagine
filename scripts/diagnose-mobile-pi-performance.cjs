@@ -1,0 +1,22 @@
+'use strict';
+const fs=require('node:fs');
+const root=require('node:path').resolve(__dirname,'..');
+const {fixture}=require(root+'/test/contracts/mobile-fixture.cjs');
+const {Repository}=require(root+'/src/shared/repository.cjs');
+const {MobileAgent}=require(root+'/src/shared/mobile-agent.cjs');
+(async()=>{
+ const f=await fixture(),p={id:'p',name:'test',protocol:'openai',baseUrl:'https://example.com',model:'test',maxTokens:1024,contextTokens:512000};
+ const agent=new MobileAgent(f.repo,{fetchFor:()=>null},'Imagine {{WORK_METADATA}}',()=>{},{generate:async()=>({text:'回复',calls:[],assistantMessage:{role:'assistant',content:'回复'}})});
+ await agent.start({novelId:f.id,sessionId:f.book.activeSessionId,text:'提问'},p);await agent.active.promise;while(agent.titleJobs.size)await new Promise(r=>setTimeout(r,0));
+ let queries=[],writes=[];const query=f.driver.query.bind(f.driver),commit=f.driver.commit.bind(f.driver);
+ f.driver.query=async q=>{const r=await query(q);queries.push({table:q.table,bytes:Buffer.byteLength(JSON.stringify(r))});return r;};
+ f.driver.commit=async c=>{writes.push({rows:c.ops.length,bytes:Buffer.byteLength(JSON.stringify(c))});return commit(c);};
+ const report={date:'2026-10-12',nativeDevice:false,note:'Host Node SQLite driver/serialized bridge traffic; not phone latency.'};
+ const measure=async(name,fn)=>{queries=[];writes=[];const t=performance.now();await fn();report[name]={elapsedMs:+(performance.now()-t).toFixed(2),queries:queries.length,queryTables:[...new Set(queries.map(q=>q.table))],readBytes:queries.reduce((s,q)=>s+q.bytes,0),commits:writes.length,writeBytes:writes.reduce((s,q)=>s+q.bytes,0)};};
+ await measure('cleanStartup',()=>new Repository(f.driver).open());
+ await agent.contextUsage({novelId:f.id,sessionId:f.book.activeSessionId},p);
+ await measure('typing100Updates',async()=>{for(let i=0;i<100;i++)await agent.contextUsage({novelId:f.id,sessionId:f.book.activeSessionId,draft:'输入中文'.repeat(i)},p);});
+ await measure('renameSession',()=>f.repo.invoke(f.id,'renameSession',{novelId:f.id,sessionId:f.book.activeSessionId,title:'新名称'}));
+ await measure('switchSession',()=>f.repo.invoke(f.id,'selectSession',{novelId:f.id,sessionId:f.book.activeSessionId}));
+ fs.writeFileSync(root+'/spec/validation/android-pi/performance.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report,null,2));
+})().catch(e=>{console.error(e);process.exitCode=1;});

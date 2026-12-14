@@ -1,0 +1,2595 @@
+<!doctype html>
+<html lang="en" data-visualize-standalone>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; style-src 'unsafe-inline' blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Imagine Android Drawer</title>
+<style>:root{color-scheme:light dark;background:light-dark(rgb(255 255 255), rgb(24 24 24))}html,body{margin:0}body{box-sizing:border-box;padding:1rem;background:inherit}iframe{display:block;width:100%;height:calc(100vh - 2rem);margin:0 auto;border:0}</style>
+</head>
+<body>
+<iframe id="codex-visualization" sandbox="allow-scripts" referrerpolicy="no-referrer" title="Imagine Android Drawer" data-srcdoc="&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot; data-visualize-standalone&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;meta name=&quot;referrer&quot; content=&quot;no-referrer&quot;&gt;
+&lt;meta http-equiv=&quot;Content-Security-Policy&quot; content=&quot;default-src &#x27;none&#x27;; script-src &#x27;unsafe-inline&#x27; &#x27;unsafe-eval&#x27; &#x27;wasm-unsafe-eval&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; style-src &#x27;unsafe-inline&#x27; blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; img-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; font-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; media-src blob: data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://esm.sh https://fonts.bunny.net https://fonts.googleapis.com https://fonts.gstatic.com https://unpkg.com; worker-src blob:; connect-src blob: data:; frame-src &#x27;none&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;&quot;&gt;
+&lt;title&gt;Imagine Android Drawer&lt;/title&gt;
+&lt;style&gt;:root {
+  color-scheme: light dark;
+  background-color: var(
+    --background,
+    var(--color-background-primary, light-dark(rgb(255 255 255), rgb(24 24 24)))
+  ) !important;
+
+  /* Agent-facing contract; keep in sync with SKILL.md. */
+  --background: var(
+    --color-background-primary,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --card: color-mix(in oklab, var(--foreground) 5%, var(--background));
+  --card-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --popover: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255), rgb(45 45 45))
+  );
+  --popover-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --primary: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --primary-foreground: var(
+    --color-text-inverse,
+    light-dark(rgb(255 255 255), rgb(13 13 13))
+  );
+  --secondary: var(
+    --color-background-secondary,
+    light-dark(rgb(255 255 255 / 96%), rgb(54 54 54 / 96%))
+  );
+  --secondary-foreground: var(
+    --color-text-primary,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --muted: color-mix(in srgb, var(--foreground) 10%, transparent);
+  --muted-foreground: var(
+    --color-text-secondary,
+    light-dark(rgb(26 28 31 / 49.4%), rgb(255 255 255 / 49.8%))
+  );
+  --accent: var(
+    --color-background-info,
+    light-dark(rgb(229 242 255), rgb(13 39 63))
+  );
+  --accent-foreground: var(
+    --color-text-info,
+    light-dark(rgb(51 156 255), rgb(131 195 255))
+  );
+  --destructive: var(
+    --color-text-warning,
+    light-dark(rgb(226 85 7), rgb(255 133 73))
+  );
+  --border: var(
+    --color-border-secondary,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+  --input: var(
+    --color-border-primary,
+    light-dark(
+      rgb(26 28 31 / 11.8%),
+      color-mix(in oklab, rgb(0 0 0) 10%, transparent)
+    )
+  );
+  --ring: var(
+    --color-ring-primary,
+    light-dark(rgb(51 156 255), rgb(131 195 255 / 76%))
+  );
+  --font-size-base: var(--font-text-md-size, 14px);
+  --blue: light-dark(rgb(51 156 255), rgb(51 156 255));
+  --orange: light-dark(rgb(226 85 7), rgb(251 106 34));
+  --green: light-dark(rgb(0 162 64), rgb(64 201 119));
+  --red: light-dark(rgb(224 46 42), rgb(255 103 100));
+  --purple: light-dark(rgb(146 79 247), rgb(173 123 249));
+  --yellow: light-dark(rgb(255 195 0), rgb(255 210 64));
+  --viz-series-1: var(--primary);
+  --viz-series-2: light-dark(rgb(243 136 59), rgb(245 154 86));
+  --viz-series-3: light-dark(rgb(93 201 119), rgb(116 213 139));
+  --viz-series-4: light-dark(rgb(235 119 177), rgb(240 143 192));
+  --viz-series-5: light-dark(rgb(155 121 236), rgb(170 145 239));
+  --viz-series-6: light-dark(rgb(58 185 177), rgb(90 203 194));
+
+  /* Internal implementation variables; not part of the agent contract. */
+  --font-sans: -apple-system, system-ui, &quot;Segoe UI&quot;, sans-serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, &quot;SF Mono&quot;, Menlo, Consolas, &quot;Liberation Mono&quot;,
+    monospace;
+  --font-size-normal: max(11px, var(--font-size-base));
+  --font-size-tooltip: calc(var(--font-size-base) - 1px);
+  --font-size-small: max(11px, calc(var(--font-size-base) - 2px));
+  --font-size-h1: calc(var(--font-size-normal) * 1.7142857143);
+  --font-size-h2: calc(var(--font-size-normal) * 1.4285714286);
+  --font-size-h3: calc(var(--font-size-normal) * 1.2857142857);
+  --font-weight-normal: 430;
+  --font-weight-medium: 500;
+  --icon-size: 16px;
+  --line-height-normal: calc(var(--font-size-normal) * 1.5);
+  --line-height-tooltip: calc(var(--font-size-tooltip) * 1.4285714286);
+  --line-height-small: calc(var(--font-size-small) + 4px);
+  --corner-shape: round;
+  --radius: var(--border-radius-lg, 10px);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-2xl: calc(var(--radius) * 1.6);
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px -1px rgb(0 0 0 / 8%);
+  --checkmark-image: url(&quot;data:image/svg+xml,%3Csvg xmlns=&#x27;http://www.w3.org/2000/svg&#x27; viewBox=&#x27;0 0 17 17&#x27;%3E%3Cpath d=&#x27;M12.8961 3.64101C13.1297 3.41418 13.4984 3.37523 13.7779 3.56581C14.0571 3.75635 14.1554 4.11331 14.0299 4.41347L13.9615 4.53847L7.71151 13.7045C7.59411 13.8767 7.4063 13.9877 7.19881 14.0072C6.99136 14.0267 6.78564 13.9533 6.63826 13.806L2.88826 10.056L2.79842 9.9457C2.6192 9.67407 2.64927 9.30496 2.88826 9.06581C3.12738 8.82669 3.49647 8.79676 3.76815 8.97597L3.8785 9.06581L7.03084 12.2182L12.8053 3.74941L12.8961 3.64101Z&#x27;/%3E%3C/svg%3E&quot;);
+
+  /* Legacy aliases; not part of the current agent contract. */
+  --viz-bg: transparent;
+  --viz-panel: var(--card);
+  --viz-border: var(--border);
+  --viz-text: var(--foreground);
+  --viz-muted: var(--muted-foreground);
+  --viz-accent: var(--primary);
+  --viz-accent-text: var(--primary-foreground);
+  --viz-accent-bg: var(--accent);
+  --viz-font-size: var(--font-size-base);
+  --viz-warning: var(--destructive);
+}
+
+:root[data-theme=&quot;light&quot;] {
+  color-scheme: light;
+}
+
+:root[data-theme=&quot;dark&quot;] {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html &gt; body {
+  /* Preserve MCP aliases for older inline renderers without creating :root cycles. */
+  --color-background-primary: var(
+    --background,
+    light-dark(rgb(255 255 255), rgb(24 24 24))
+  );
+  --color-text-primary: var(
+    --foreground,
+    light-dark(rgb(26 28 31), rgb(255 255 255))
+  );
+  --color-border-secondary: var(
+    --border,
+    light-dark(rgb(26 28 31 / 8%), rgb(255 255 255 / 8.2%))
+  );
+
+  margin: 0;
+  padding: var(--visualize-paint-gutter, 0px);
+  color: var(--foreground);
+  background: transparent !important;
+  font-family: var(--font-sans) !important;
+  font-size: var(--font-size-normal);
+  font-weight: var(--font-weight-normal);
+  line-height: var(--line-height-normal);
+}
+
+.cursor-interaction {
+  cursor: var(--cursor-interaction, pointer);
+}
+
+a {
+  color: color-mix(in srgb, var(--viz-accent) 80%, var(--viz-text) 20%);
+  cursor: var(--cursor-interaction, pointer);
+  font-weight: var(--font-weight-medium, 500);
+  text-decoration: none;
+  text-underline-offset: 2px;
+}
+
+a:is(:hover, :focus-visible) {
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 0.5px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin-block: 0;
+}
+
+h1 {
+  font-size: var(--font-size-h1);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+h2 {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+h3,
+h4,
+h5,
+h6 {
+  font-size: var(--font-size-h3);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.3;
+}
+
+b,
+strong,
+th {
+  font-weight: var(--font-weight-medium);
+}
+
+code:not(pre code) {
+  display: inline;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  corner-shape: var(--corner-shape);
+  background: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  word-break: break-word;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  color: var(--foreground);
+  font: inherit;
+  text-align: start;
+}
+
+.table :is(th, td) {
+  padding-block: 10px;
+  padding-inline: 0 24px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.table-responsive &gt; .table :is(th, td) {
+  overflow-wrap: break-word;
+}
+
+.table :is(th, td):last-child {
+  padding-inline-end: 0;
+}
+
+.table :is(caption, thead th) {
+  font-weight: 600;
+}
+
+.table thead th {
+  padding-block: 8px;
+  border-bottom-color: color-mix(in srgb, var(--foreground) 16%, transparent);
+}
+
+.table tbody tr:last-child :is(th, td) {
+  border-bottom: 0;
+}
+
+.table.table-sm :is(th, td) {
+  padding-block: 6px;
+}
+
+.table.table-sm :is(th, td):not(:last-child) {
+  padding-inline-end: 16px;
+}
+
+.table :is(.text-end, [align=&quot;right&quot;]) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.table :is(.text-center, [align=&quot;center&quot;]) {
+  text-align: center;
+}
+
+.table .text-nowrap {
+  white-space: nowrap;
+}
+
+#widget {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  padding: 0;
+  background: transparent !important;
+}
+
+.card {
+  min-width: 0;
+  padding: 12px;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  border-radius: var(--radius-2xl);
+  corner-shape: var(--corner-shape);
+  color: var(--card-foreground);
+  background: var(--card);
+}
+
+.widget {
+  min-width: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-shape);
+  box-shadow: 0 0 0 0.5px var(--border-strong, var(--border));
+  color: var(--foreground);
+  background: var(--background);
+}
+
+#widget &gt; :not(.card, .widget, .progress) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: max-content;
+  max-width: min(
+    20rem,
+    var(--tooltip-available-width, calc(100vw - 10px)),
+    calc(100vw - 10px)
+  );
+  max-height: min(
+    var(--tooltip-available-height, calc(100vh - 10px)),
+    calc(100vh - 10px)
+  );
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-shape);
+  color: var(--popover-foreground);
+  background: var(--popover);
+  box-shadow: none;
+  font-size: var(--font-size-tooltip);
+  line-height: var(--line-height-tooltip);
+  overflow-wrap: break-word;
+  white-space: normal;
+  pointer-events: none;
+  user-select: none;
+}
+
+.viz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(180px, 24%), 1fr));
+  gap: 10px;
+}
+
+.viz-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.viz-stat-value {
+  font-size: var(--font-size-h2);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.25;
+}
+
+.viz-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+hr {
+  width: 100%;
+  height: 1px;
+  margin-block: 6px;
+  border: 0;
+  background: var(--border);
+}
+
+.nav {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+}
+
+.progress {
+  display: flex;
+  height: 8px;
+  margin-block: calc((var(--line-height-normal, 1.5em) - 8px) / 2);
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+}
+
+.progress-bar:only-child {
+  border-radius: var(--radius-full);
+}
+
+.progress-bar {
+  height: 100%;
+  flex-shrink: 0;
+  border: 0;
+  background: var(--viz-series-1);
+}
+
+.viz-badge {
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  color: var(--accent-foreground);
+  background: var(--accent);
+  font-weight: var(--font-weight-medium);
+}
+
+small,
+.text-small,
+.viz-badge {
+  font-size: var(--font-size-small);
+  line-height: var(--line-height-small);
+}
+
+.text-muted {
+  color: var(--muted-foreground);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.viz-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.viz-controls &gt; .form-label {
+  display: grid;
+  min-width: min(100%, 260px);
+  flex: 1 1 280px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin-bottom: 0;
+}
+
+.viz-controls &gt; .form-label &gt; :is(.form-control, .form-range, .form-select) {
+  grid-column: 1 / -1;
+}
+
+.btn,
+.nav-link,
+.form-check-input,
+.form-control,
+.form-range,
+.form-select {
+  font: inherit;
+}
+
+.btn,
+.nav-link {
+  appearance: button;
+  display: inline-flex;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  min-height: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0 8px;
+  -webkit-app-region: no-drag;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-shape);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: var(--cursor-interaction, pointer);
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.btn:is(.btn-block, .viz-tile) {
+  inline-size: 100%;
+}
+
+.btn.viz-tile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+a.btn {
+  cursor: var(--cursor-interaction, pointer);
+  text-decoration: none;
+}
+
+.btn:not(:disabled):hover,
+.nav-link:not(:disabled):not([aria-disabled=&quot;true&quot;]):hover {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.btn-primary {
+  border-color: transparent;
+  color: var(--primary-foreground);
+  background: var(--foreground);
+  background-clip: padding-box;
+}
+
+.btn-primary .text-muted {
+  color: color-mix(in srgb, var(--primary-foreground) 50%, transparent);
+}
+
+.btn-primary:not(:disabled):hover {
+  background: color-mix(in srgb, var(--foreground) 80%, transparent);
+  background-clip: padding-box;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.btn-ghost:not(:disabled):hover {
+  color: var(--foreground);
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.nav-pills .nav-link {
+  min-width: 0;
+  border-color: transparent;
+  color: var(--muted-foreground);
+  background: transparent;
+}
+
+.nav-justified .nav-link {
+  flex: 1 1 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.nav-pills .nav-link.active {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+/* Shared preview chrome; product styles stay inside each variant. */
+.viz-dotted-background {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--foreground) 14%, transparent) 0.8px,
+    transparent 0.8px
+  );
+  background-position: center;
+  background-size: 16px 16px;
+}
+
+.viz-carousel {
+  position: relative;
+  min-width: 0;
+}
+
+.viz-carousel:has(&gt; .viz-carousel-controls) {
+  min-height: calc(60px + var(--viz-carousel-picker-height, 0px));
+  padding-bottom: 60px;
+}
+
+.viz-carousel &gt; [data-variant][hidden] {
+  display: none !important;
+}
+
+.viz-carousel &gt; [data-variant] {
+  isolation: isolate;
+}
+
+.viz-carousel-controls {
+  --viz-carousel-hover: light-dark(
+    color-mix(in srgb, var(--foreground) 5.4%, transparent),
+    color-mix(in srgb, var(--foreground) 7.8%, transparent)
+  );
+  position: absolute;
+  z-index: 2;
+  bottom: 8px;
+  left: 50%;
+  display: flex;
+  width: max-content;
+  /* Leave room for the host&#x27;s design-controls launcher at the trailing edge. */
+  max-width: calc(100% - 96px);
+  align-items: center;
+  gap: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-sans);
+  /* Match the settings dropdown chrome independently of the content font size. */
+  font-size: 13px;
+  font-weight: var(--font-weight-normal);
+  line-height: 18px;
+  transform: translateX(-50%);
+  user-select: none;
+}
+
+/* Keep authored mockup button styles out of the shared carousel chrome. */
+.viz-carousel-controls button,
+.viz-carousel-picker &gt; summary {
+  display: flex !important;
+  height: auto !important;
+  min-height: 30px;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px;
+  padding: 0 6px !important;
+  -webkit-app-region: no-drag;
+  border: 0 !important;
+  border-radius: 14px !important;
+  color: inherit !important;
+  background: transparent !important;
+  font: inherit !important;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.viz-carousel-controls &gt; button,
+.viz-carousel-picker &gt; summary {
+  position: relative;
+  isolation: isolate;
+}
+
+.viz-carousel-controls &gt; button {
+  --icon-size: 16px;
+  width: 30px !important;
+  padding: 0 !important;
+}
+
+.viz-carousel-picker &gt; summary {
+  padding-inline: 12px !important;
+}
+
+.viz-carousel-controls .viz-carousel-caret {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  margin: 0;
+  color: inherit;
+  transform: rotate(180deg);
+}
+
+.viz-carousel-controls &gt; button &gt; svg,
+.viz-carousel-controls .viz-carousel-caret,
+.viz-carousel-count {
+  opacity: 0.5;
+}
+
+.viz-carousel-controls &gt; button::before,
+.viz-carousel-picker &gt; summary::before {
+  position: absolute;
+  z-index: -1;
+  inset: 3px;
+  border-radius: 12px;
+  content: &quot;&quot;;
+  pointer-events: none;
+}
+
+.viz-carousel-controls &gt; button:hover::before,
+.viz-carousel-picker &gt; summary:hover::before {
+  background: var(--viz-carousel-hover);
+}
+
+.viz-carousel-controls &gt; button,
+.viz-carousel-controls [data-lucide],
+.viz-carousel-controls .lucide {
+  flex-shrink: 0;
+}
+
+.viz-carousel-picker {
+  min-width: 0;
+}
+
+.viz-carousel-picker &gt; summary {
+  min-width: 0;
+  list-style: none;
+}
+
+.viz-carousel-picker &gt; summary::-webkit-details-marker {
+  display: none;
+}
+
+.viz-carousel-count {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.viz-carousel-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viz-carousel-options {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  max-height: 240px;
+  flex-direction: column;
+  gap: 2px;
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--background);
+  box-shadow: 0 4px 12px light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 25%));
+}
+
+.viz-carousel-options &gt; button {
+  border-radius: max(0px, calc(var(--radius-lg) - 5px)) !important;
+  width: 100% !important;
+  min-height: 28px;
+  justify-content: flex-start !important;
+  padding: 4px 8px !important;
+  font-size: var(--font-size-small) !important;
+  text-align: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.viz-carousel-options &gt; [aria-current=&quot;true&quot;],
+.viz-carousel-options &gt; button:hover {
+  background: var(--viz-carousel-hover) !important;
+}
+
+.btn:disabled,
+.nav-link:disabled,
+.nav-link[aria-disabled=&quot;true&quot;] {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+[data-lucide] {
+  stroke-width: 1.6;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--foreground);
+}
+
+.form-control {
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  padding: 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-shape);
+  color: var(--foreground);
+  background: var(--secondary);
+}
+
+.form-control::placeholder {
+  color: var(--muted-foreground);
+}
+
+.form-control[type=&quot;file&quot;] {
+  padding: 0;
+  overflow: hidden;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control[type=&quot;file&quot;]::file-selector-button {
+  min-height: 26px;
+  margin-right: 8px;
+  padding: 0 8px;
+  border: 0;
+  border-right: 1px solid var(--input);
+  color: var(--secondary-foreground);
+  background: var(--secondary);
+  cursor: inherit;
+  font: inherit;
+}
+
+.form-control[type=&quot;file&quot;]:not(:disabled):hover::file-selector-button {
+  background: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-control-color[type=&quot;color&quot;] {
+  width: 40px;
+  height: 28px;
+  padding: 3px;
+  cursor: var(--cursor-interaction, pointer);
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.form-control-color[type=&quot;color&quot;]::-webkit-color-swatch {
+  border: 0;
+  border-radius: calc(var(--radius-lg) - 4px);
+  corner-shape: var(--corner-shape);
+}
+
+textarea.form-control {
+  height: auto;
+  min-height: 72px;
+  padding: 8px 10px;
+  resize: vertical;
+}
+
+.form-control:focus-visible {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-control:disabled,
+.form-select:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.form-select {
+  appearance: none;
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  margin: 0;
+  padding: 0 32px 0 8px;
+  outline: none;
+  border: 1px solid var(--input);
+  border-radius: var(--radius-lg);
+  corner-shape: var(--corner-shape);
+  color: var(--foreground);
+  background-color: var(--secondary);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted-foreground) 50%),
+    linear-gradient(135deg, var(--muted-foreground) 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 50%,
+    calc(100% - 10px) 50%;
+  background-repeat: no-repeat;
+  background-size: 4px 4px;
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-select:not(:disabled):hover {
+  background-color: color-mix(in srgb, var(--foreground) 6%, var(--secondary));
+}
+
+.form-select:focus-visible {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-check {
+  display: flex;
+  min-height: 20px;
+  align-items: center;
+  gap: 6px;
+}
+
+.form-check-input {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  margin: 0;
+  border: 1px solid var(--input);
+  color: var(--primary-foreground);
+  background-color: transparent;
+  cursor: var(--cursor-interaction, default);
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;] {
+  border-color: var(--input);
+  border-radius: var(--radius-sm);
+  corner-shape: var(--corner-shape);
+  background-color: var(--secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input:not(:disabled):not(:checked):hover {
+  background-color: var(--card);
+}
+
+.form-check:not(.form-switch) .form-check-input[type=&quot;checkbox&quot;]:checked {
+  border-color: var(--primary);
+  background-color: var(--primary);
+}
+
+.form-check:not(.form-switch)
+  .form-check-input[type=&quot;checkbox&quot;]:checked::before {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--primary-foreground);
+  content: &quot;&quot;;
+  mask: var(--checkmark-image) center / 12px 12px no-repeat;
+}
+
+.form-check-input[type=&quot;radio&quot;] {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-full);
+}
+
+.form-check-input[type=&quot;radio&quot;]:checked {
+  border: 2px solid var(--primary);
+  background:
+    radial-gradient(circle, var(--primary-foreground) 0 2.5px, transparent 3px),
+    var(--primary);
+}
+
+.form-check:not(.form-switch) .form-check-input:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.form-check:not(.form-switch) .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+}
+
+.form-switch .form-check-input:disabled,
+.form-switch .form-check-input:disabled + .form-check-label {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.form-check-label {
+  color: var(--foreground);
+  cursor: var(--cursor-interaction, default);
+}
+
+.form-switch .form-check-input {
+  position: relative;
+  width: 32px;
+  height: 20px;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--muted);
+  box-shadow: none;
+  transition: background-color 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input::before {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 1px solid light-dark(var(--primary-foreground), var(--foreground));
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+  box-shadow: var(--shadow-sm);
+  content: &quot;&quot;;
+  transform: translate(2px, -50%);
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.form-switch .form-check-input:checked {
+  background: var(--primary);
+}
+
+.form-switch .form-check-input:checked::before {
+  transform: translate(14px, -50%);
+}
+
+.form-switch .form-check-input:focus-visible {
+  box-shadow: 0 0 0 2px var(--ring);
+}
+
+.form-range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 28px;
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  outline: none;
+  border: 0;
+  accent-color: var(--primary);
+  background: linear-gradient(
+      color-mix(in srgb, var(--foreground) 7%, transparent),
+      color-mix(in srgb, var(--foreground) 7%, transparent)
+    )
+    center / 100% 2px no-repeat;
+}
+
+.form-range::-webkit-slider-runnable-track {
+  height: 28px;
+  background: transparent;
+}
+
+.form-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+}
+
+.form-range:focus-visible::-webkit-slider-thumb {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-range::-moz-range-track {
+  height: 28px;
+  background: transparent;
+}
+
+.form-range::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-full);
+  background: light-dark(var(--primary-foreground), var(--foreground));
+}
+
+.form-range:focus-visible::-moz-range-thumb {
+  border-color: var(--ring);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.form-range:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+.btn:not(.btn-primary, .viz-tile):is(
+  [aria-pressed=&quot;true&quot;],
+  [aria-selected=&quot;true&quot;],
+  .is-selected
+) {
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  background: var(--primary);
+}
+
+.btn.viz-tile:is([aria-pressed=&quot;true&quot;], [aria-selected=&quot;true&quot;], .is-selected) {
+  border-color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--primary);
+}
+
+.btn:focus-visible,
+.nav-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.viz-carousel-controls :is(button, summary):focus-visible {
+  outline: 2px solid var(--ring) !important;
+  outline-offset: 2px !important;
+}
+
+@media (pointer: coarse) {
+  .viz-carousel:has(&gt; .viz-carousel-controls) {
+    min-height: calc(76px + var(--viz-carousel-picker-height, 0px));
+    padding-bottom: 76px;
+  }
+
+  .btn,
+  .nav-link,
+  .viz-carousel-controls button,
+  .viz-carousel-picker &gt; summary,
+  .form-control,
+  .form-select {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Keep small-screen WebKit from zooming when a text field receives focus. */
+  .form-control,
+  .form-select {
+    font-size: max(16px, var(--font-size-normal));
+  }
+
+  .form-control[type=&quot;file&quot;]::file-selector-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .form-control-color[type=&quot;color&quot;] {
+    width: 44px;
+    height: 44px;
+  }
+
+  .form-control:is(
+    [type=&quot;date&quot;],
+    [type=&quot;datetime-local&quot;],
+    [type=&quot;month&quot;],
+    [type=&quot;time&quot;],
+    [type=&quot;week&quot;]
+  ) {
+    min-width: 0;
+    max-width: 100%;
+    padding-block: 8px;
+  }
+
+  .form-check {
+    min-height: 44px;
+    padding-inline: 15px;
+  }
+
+  .form-check-input {
+    position: relative;
+  }
+
+  .form-check-input::after {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 44px;
+    height: 44px;
+    content: &quot;&quot;;
+    transform: translate(-50%, -50%);
+  }
+
+  .form-check-label {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .form-range {
+    height: 44px;
+    touch-action: pan-y;
+  }
+
+  .form-range::-webkit-slider-runnable-track {
+    height: 44px;
+  }
+
+  .form-range::-moz-range-track {
+    height: 44px;
+  }
+
+  .form-range::-webkit-slider-thumb {
+    margin-top: 12px;
+  }
+}
+
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+#widget &gt; svg {
+  width: 100%;
+}
+
+/* Model-authored chart rules can otherwise stretch icons after these styles load. */
+svg.lucide {
+  display: block;
+  width: var(--icon-size) !important;
+  height: var(--icon-size) !important;
+  flex: none;
+  margin: 0 !important;
+  stroke-width: 1.6;
+}
+
+.text-warning,
+.text-destructive {
+  color: var(--destructive);
+}
+
+html&gt;body{padding:0}&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;script type=&quot;application/json&quot; id=&quot;codex-visualization-widget-state&quot;&gt;__CODEX_VISUALIZATION_WIDGET_STATE__&lt;/script&gt;
+&lt;script&gt;(() =&gt; {
+  const root = document.documentElement;
+  const mediaQuery = globalThis.matchMedia(&quot;(prefers-color-scheme: dark)&quot;);
+  const apply = Reflect.apply;
+  const isArray = Array.isArray;
+  const hasOwn = Object.hasOwn;
+  const parentWindow = globalThis.parent;
+  const stringify = JSON.stringify;
+  const parse = JSON.parse;
+  const encode = TextEncoder.prototype.encode.bind(new TextEncoder());
+  const initialStateElement = document.getElementById(
+    &quot;codex-visualization-widget-state&quot;,
+  );
+  const initialGlobals = parse(initialStateElement?.textContent ?? &quot;{}&quot;);
+  initialStateElement?.remove();
+  /** @type {Record&lt;string, unknown&gt; | null} */
+  let state = initialGlobals.widgetState ?? null;
+  const statePersistence = initialGlobals.statePersistence ?? &quot;none&quot;;
+  let nextStateRequestId = 0;
+  /** @type {Map&lt;number, { resolve: () =&gt; void; reject: (error: Error) =&gt; void; timeout: ReturnType&lt;typeof globalThis.setTimeout&gt;; serializedState: string }&gt;} */
+  const pendingStateWrites = new Map();
+  const persistenceError = () =&gt;
+    Object.assign(
+      new Error(&quot;The host could not persist the widget state update&quot;),
+      {
+        code: -32000,
+        data: { code: &quot;widget_state_persistence_failed&quot;, retryable: false },
+      },
+    );
+  /**
+   * @param {object} prototype
+   * @param {string} property
+   */
+  const getPrototypeGetter = (prototype, property) =&gt; {
+    // oxlint-disable-next-line typescript/unbound-method -- invoked through captured Reflect.apply
+    const getter = Object.getOwnPropertyDescriptor(prototype, property)?.get;
+    if (getter == null) {
+      throw new Error(`Missing ${property} getter`);
+    }
+    return getter;
+  };
+  const getMessageData = getPrototypeGetter(MessageEvent.prototype, &quot;data&quot;);
+  const getMessagePorts = getPrototypeGetter(MessageEvent.prototype, &quot;ports&quot;);
+  const getMessageSource = getPrototypeGetter(MessageEvent.prototype, &quot;source&quot;);
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const addHostMessageListener = MessagePort.prototype.addEventListener;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const postHostMessage = MessagePort.prototype.postMessage;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const startHostPort = MessagePort.prototype.start;
+  // oxlint-disable-next-line typescript/unbound-method -- captured before the untrusted fragment runs
+  const stopMessagePropagation = Event.prototype.stopImmediatePropagation;
+  /** @type {MessagePort | null} */
+  let hostPort = null;
+  const postToHost = (type, payload) =&gt; {
+    if (hostPort != null) {
+      apply(postHostMessage, hostPort, [{ type, ...payload }]);
+    }
+  };
+  const openExternal = ({ href }) =&gt; {
+    if (globalThis.navigator.userActivation?.isActive === true) {
+      postToHost(&quot;open-external&quot;, { href });
+    }
+  };
+  const sendFollowUpMessage = ({ context, prompt, title }) =&gt; {
+    if (globalThis.navigator.userActivation?.isActive === true) {
+      postToHost(&quot;follow-up&quot;, { context, prompt, title });
+    }
+    return Promise.resolve();
+  };
+  /**
+   * @param {Record&lt;string, unknown&gt; | ((previous: Record&lt;string, unknown&gt; | null) =&gt; Record&lt;string, unknown&gt;)} next
+   * @returns {Promise&lt;void&gt;}
+   */
+  const setWidgetState = async (next) =&gt; {
+    const nextState = typeof next === &quot;function&quot; ? next(state) : next;
+    if (
+      nextState == null ||
+      typeof nextState !== &quot;object&quot; ||
+      isArray(nextState)
+    ) {
+      throw new TypeError(&quot;Widget state must be a JSON object&quot;);
+    }
+    const inputState = stringify(
+      nextState,
+      (_key, /** @type {unknown} */ value) =&gt; {
+        if (
+          typeof value === &quot;undefined&quot; ||
+          typeof value === &quot;function&quot; ||
+          typeof value === &quot;symbol&quot; ||
+          (typeof value === &quot;number&quot; &amp;&amp; !Number.isFinite(value))
+        ) {
+          throw new TypeError(&quot;Widget state must be a JSON object&quot;);
+        }
+        return value;
+      },
+    );
+    const parsedState = parse(inputState);
+    if (
+      parsedState == null ||
+      typeof parsedState !== &quot;object&quot; ||
+      isArray(parsedState)
+    ) {
+      throw new TypeError(&quot;Widget state must be a JSON object&quot;);
+    }
+    const storedState = {
+      modelContent: null,
+      privateContent: null,
+      ...parsedState,
+    };
+    const serializedState = stringify(storedState);
+    if (encode(serializedState).length &gt; 16 * 1024) {
+      throw new TypeError(
+        &quot;Widget state must be a JSON object of at most 16 KiB&quot;,
+      );
+    }
+    if (
+      hasOwn(storedState, &quot;imageIds&quot;) &amp;&amp;
+      (!isArray(storedState.imageIds) ||
+        storedState.imageIds.some(
+          (/** @type {unknown} */ id) =&gt; typeof id !== &quot;string&quot;,
+        ))
+    ) {
+      throw new TypeError(&quot;Widget state imageIds must be an array of strings&quot;);
+    }
+    if (storedState.imageIds?.length &gt; 0) {
+      throw Object.assign(
+        new TypeError(&quot;Visualization state does not support image attachments&quot;),
+        { code: -32602, data: { code: &quot;images_unsupported&quot; } },
+      );
+    }
+    state = storedState;
+    globalThis.openai.widgetState = state;
+    globalThis.dispatchEvent(
+      new CustomEvent(&quot;openai:set_globals&quot;, {
+        detail: { globals: { widgetState: state } },
+      }),
+    );
+    if (statePersistence === &quot;none&quot;) {
+      throw persistenceError();
+    }
+    const id = ++nextStateRequestId;
+    return new Promise((resolve, reject) =&gt; {
+      const timeout = globalThis.setTimeout(() =&gt; {
+        pendingStateWrites.delete(id);
+        reject(persistenceError());
+      }, 30_000);
+      pendingStateWrites.set(id, { resolve, reject, timeout, serializedState });
+      postToHost(&quot;widget-state-write&quot;, { id, state: serializedState });
+    });
+  };
+  const syncTheme = () =&gt; {
+    const theme = mediaQuery.matches ? &quot;dark&quot; : &quot;light&quot;;
+    root.dataset.theme = theme;
+    globalThis.openai = {
+      ...globalThis.openai,
+      openExternal,
+      sendFollowUpMessage,
+      setWidgetState,
+      theme,
+      visualizationStyleVariables: {},
+      visualizationTheme: theme,
+      widgetState: state,
+      statePersistence,
+      stateModelContext: &quot;none&quot;,
+    };
+    globalThis.dispatchEvent(
+      new CustomEvent(&quot;openai:set_globals&quot;, {
+        detail: { globals: globalThis.openai },
+      }),
+    );
+  };
+  const sendHeight = () =&gt; {
+    postToHost(&quot;height&quot;, {
+      height: Math.ceil(
+        Math.max(
+          document.body.scrollHeight,
+          document.body.getBoundingClientRect().height,
+        ),
+      ),
+    });
+  };
+
+  globalThis.addEventListener(
+    &quot;message&quot;,
+    (event) =&gt; {
+      const data = apply(getMessageData, event, []);
+      const ports = apply(getMessagePorts, event, []);
+      const source = apply(getMessageSource, event, []);
+      if (
+        hostPort != null ||
+        source !== parentWindow ||
+        typeof data !== &quot;object&quot; ||
+        data?.type !== &quot;codex-visualization-initialize&quot; ||
+        !isArray(ports) ||
+        ports.length !== 1
+      ) {
+        return;
+      }
+      apply(stopMessagePropagation, event, []);
+      const nextHostPort = ports[0];
+      try {
+        apply(addHostMessageListener, nextHostPort, [
+          &quot;message&quot;,
+          (event) =&gt; {
+            const data = apply(getMessageData, event, []);
+            if (typeof data === &quot;object&quot; &amp;&amp; data?.type === &quot;measure&quot;) {
+              sendHeight();
+            } else if (
+              typeof data === &quot;object&quot; &amp;&amp;
+              data?.type === &quot;widget-state-result&quot;
+            ) {
+              /** @type {unknown} */
+              const id = data.id;
+              if (typeof id !== &quot;number&quot;) {
+                return;
+              }
+              const pending = pendingStateWrites.get(id);
+              if (pending != null) {
+                pendingStateWrites.delete(id);
+                globalThis.clearTimeout(pending.timeout);
+                if (data.ok === true) {
+                  pending.resolve();
+                } else {
+                  pending.reject(persistenceError());
+                }
+              }
+            }
+          },
+        ]);
+        apply(startHostPort, nextHostPort, []);
+      } catch {
+        return;
+      }
+      hostPort = nextHostPort;
+      for (const [id, { serializedState }] of pendingStateWrites) {
+        postToHost(&quot;widget-state-write&quot;, { id, state: serializedState });
+      }
+      sendHeight();
+    },
+    { capture: true },
+  );
+  document.currentScript?.remove();
+  mediaQuery.addEventListener(&quot;change&quot;, syncTheme);
+  globalThis.addEventListener(&quot;click&quot;, (event) =&gt; {
+    if (event.defaultPrevented) {
+      return;
+    }
+    let element = null;
+    if (event.target instanceof globalThis.Element) {
+      element = event.target;
+    } else if (event.target instanceof globalThis.Node) {
+      element = event.target.parentElement;
+    }
+    const link = element?.closest(&quot;a[href]&quot;);
+    const href = link?.getAttribute(&quot;href&quot;);
+    if (href == null) {
+      return;
+    }
+    if (href.startsWith(&quot;#&quot;)) {
+      let id;
+      try {
+        id = decodeURIComponent(href.slice(1));
+      } catch {
+        return;
+      }
+      const target = id.length === 0 ? root : document.getElementById(id);
+      if (
+        target == null ||
+        globalThis.navigator.userActivation?.isActive !== true
+      ) {
+        return;
+      }
+      event.preventDefault();
+      postToHost(&quot;scroll-to&quot;, {
+        top: target.getBoundingClientRect().top + globalThis.scrollY,
+      });
+      return;
+    }
+    event.preventDefault();
+    openExternal({ href });
+  });
+  new ResizeObserver(sendHeight).observe(document.body);
+  syncTheme();
+})();
+&lt;/script&gt;
+&lt;style&gt;
+#imagine-android-preview{padding:24px 8px;display:flex;justify-content:center;background-color:transparent}
+#imagine-android-preview *{box-sizing:border-box}
+#imagine-android-preview .phone{--im-bg:light-dark(#f6f7f2,#171a1a);--im-text:light-dark(#26372c,#e7eae7);--im-muted:light-dark(#617266,#a1ada6);--im-line:light-dark(#cad6cb,#35413a);--im-green:light-dark(#37694c,#acd4bb);--im-on-green:light-dark(#fff,#15251b);--im-surface:light-dark(#fff,#202723);--im-bubble:light-dark(#e5eee7,#26332c);--im-editor:light-dark(#fafcf8,#1b211d);--im-change:light-dark(#e5eee7,#213027);--im-ui:14px;--im-chat:15px;--im-doc:16px;width:100%;max-width:390px;min-height:780px;border:1px solid var(--im-line);border-radius:26px;background:var(--im-bg);color:var(--im-text);font:var(--im-ui)/1.5 -apple-system,BlinkMacSystemFont,&#x27;Segoe UI&#x27;,&#x27;PingFang SC&#x27;,sans-serif;position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 12px 36px light-dark(#1b302015,#0003)}
+#imagine-android-preview .phone button{font:inherit;color:inherit;background:transparent;border:0;min-height:44px;padding:10px 14px;border-radius:10px;touch-action:manipulation}
+#imagine-android-preview .phone button:hover{background:var(--im-bubble)}
+#imagine-android-preview .phone button:disabled{opacity:.45}
+#imagine-android-preview .phone input,#imagine-android-preview .phone textarea,#imagine-android-preview .phone select{font:inherit;font-size:16px;width:100%;color:inherit;background:var(--im-surface);border:1px solid var(--im-line);border-radius:10px;padding:12px;min-width:0}
+#imagine-android-preview .phone textarea{resize:vertical;line-height:1.8}
+#imagine-android-preview .phone .primary{background:var(--im-green);color:var(--im-on-green);font-weight:600}
+#imagine-android-preview .phone .outline{border:1px solid var(--im-line)}
+#imagine-android-preview .phone .danger{color:light-dark(#a53c36,#f1b3ab)}
+#imagine-android-preview .phone h1,#imagine-android-preview .phone h2,#imagine-android-preview .phone p{margin-top:0}
+#imagine-android-preview .phone h1{font-size:28px;letter-spacing:-.7px;margin-bottom:14px}
+#imagine-android-preview .phone h2{font-size:22px;margin-bottom:14px}
+#imagine-android-preview .phone small,#imagine-android-preview .phone .muted{color:var(--im-muted)}
+#imagine-android-preview .phone small{font-size:13px}
+#imagine-android-preview .row{display:flex;align-items:center;gap:8px}
+#imagine-android-preview .between{justify-content:space-between}
+#imagine-android-preview .grow{flex:1;min-width:0}
+#imagine-android-preview .statusbar{height:30px;padding:9px 24px 0;display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--im-muted)}
+#imagine-android-preview .statusbar .camera{width:8px;height:8px;border-radius:50%;background:var(--im-text);opacity:.5}
+#imagine-android-preview .screen{display:flex;flex-direction:column;flex:1;min-height:726px}
+#imagine-android-preview .topbar{min-height:64px;padding:8px 14px;border-bottom:1px solid var(--im-line)}
+#imagine-android-preview .topbar strong{display:block;overflow-wrap:anywhere}
+#imagine-android-preview .topbar small{display:block;margin-top:4px}
+#imagine-android-preview .brand{font:italic 26px Georgia;color:var(--im-green);letter-spacing:-1px}
+#imagine-android-preview .content{padding:22px 20px;flex:1;min-width:0}
+#imagine-android-preview .intro{padding:25px 0 14px}
+#imagine-android-preview .intro p{color:var(--im-muted);line-height:1.8}
+#imagine-android-preview .book{background:var(--im-surface);border:1px solid var(--im-line);border-radius:15px;margin:14px 0;padding:17px;display:flex;gap:14px;align-items:center}
+#imagine-android-preview .cover{width:43px;height:58px;flex:none;background:light-dark(#dbe6dc,#3f5a49);border:1px solid light-dark(#a5b9a9,#6a8874);border-radius:3px 8px 8px 3px;display:grid;place-items:center;color:var(--im-text);font:22px Georgia}
+#imagine-android-preview .phone .open-book{padding:0;text-align:left;flex:1}
+#imagine-android-preview .open-book strong{display:block;margin-bottom:8px}
+#imagine-android-preview .empty{padding:70px 6px;text-align:center;line-height:1.9;color:var(--im-muted)}
+#imagine-android-preview .tabs{display:flex;border-bottom:1px solid var(--im-line);padding:0 20px}
+#imagine-android-preview .tabs button{flex:1;border-radius:0;color:var(--im-muted)}
+#imagine-android-preview .tabs button.active{color:var(--im-green);box-shadow:inset 0 -2px var(--im-green)}
+#imagine-android-preview .sessionbar{padding:5px 14px;border-bottom:1px solid var(--im-line)}
+#imagine-android-preview .sessionbar button{text-align:left}
+#imagine-android-preview .messages{font-size:var(--im-chat);padding-bottom:10px}
+#imagine-android-preview .message{margin-bottom:24px;line-height:1.85;overflow-wrap:anywhere}
+#imagine-android-preview .who{font-size:12px;color:var(--im-muted);margin-bottom:8px}
+#imagine-android-preview .user .bubble{background:var(--im-bubble);padding:12px 16px;border-radius:14px 14px 3px 14px;white-space:pre-wrap}
+#imagine-android-preview .assistant .bubble{padding:0 2px}
+#imagine-android-preview .message p{margin-bottom:12px}
+#imagine-android-preview .phone .message .edit-message{font-size:12px;color:var(--im-muted);padding:4px 0;min-height:36px}
+#imagine-android-preview .change{padding:12px;border:1px solid light-dark(#a5b9a9,#4b6a55);border-radius:10px;background:var(--im-change);font-size:14px;margin-top:14px}
+#imagine-android-preview .change small{display:block;margin-top:4px}
+#imagine-android-preview .activity{margin-top:12px;font-size:13px;color:var(--im-muted)}
+#imagine-android-preview .activity summary{min-height:44px;display:flex;align-items:center}
+#imagine-android-preview .activity p{background:var(--im-surface);padding:12px;border:1px solid var(--im-line);border-radius:10px}
+#imagine-android-preview .compose{padding:8px 14px 12px;border-top:1px solid var(--im-line);background:var(--im-bg)}
+#imagine-android-preview .phone .compose textarea{min-height:70px;border:0;background:var(--im-bubble);resize:none}
+#imagine-android-preview .compose .row{margin-top:5px}
+#imagine-android-preview .compose small{font-size:11px;display:block;line-height:1.7}
+#imagine-android-preview .context button{font-size:12px;color:var(--im-muted);min-height:36px;padding:5px 7px}
+#imagine-android-preview .edit-banner{font-size:12px;color:var(--im-green);padding:5px 0}
+#imagine-android-preview .document{font-size:var(--im-doc);line-height:1.95;overflow-wrap:anywhere}
+#imagine-android-preview .document h1{font-size:1.4em}
+#imagine-android-preview .document h2{font-size:1.2em}
+#imagine-android-preview .phone .editor{flex:1;min-height:530px;border:0;border-radius:0;padding:22px 20px;font-size:var(--im-doc);background:var(--im-editor);resize:vertical}
+#imagine-android-preview .savebar{padding:8px 16px;border-top:1px solid var(--im-line);font-size:13px}
+#imagine-android-preview .file-row{display:flex;align-items:center;width:100%;text-align:left;padding:14px 8px!important;border-bottom:1px solid var(--im-line)!important;border-radius:0!important;gap:12px}
+#imagine-android-preview .file-row small{display:block;margin-top:5px;overflow-wrap:anywhere}
+#imagine-android-preview .file-icon{color:var(--im-green);font-size:22px}
+#imagine-android-preview .section-card{padding:18px;border:1px solid var(--im-line);border-radius:14px;margin-bottom:18px}
+#imagine-android-preview .section-card p{font-size:14px;line-height:1.8;color:var(--im-muted)}
+#imagine-android-preview .phone label{display:block;font-size:14px;margin-bottom:16px}
+#imagine-android-preview .phone label input,#imagine-android-preview .phone label select{margin-top:7px}
+#imagine-android-preview .phone input[type=range]{padding:0;accent-color:var(--im-green);display:block;margin:12px 0}
+#imagine-android-preview .phone output{color:var(--im-muted);font-size:13px}
+#imagine-android-preview .gesture{height:24px;display:grid;place-items:center}
+#imagine-android-preview .gesture:after{content:&#x27;&#x27;;height:4px;width:105px;border-radius:9px;background:var(--im-text);opacity:.45}
+#imagine-android-preview .overlay{position:absolute;inset:30px 0 24px;z-index:4;background:light-dark(#14221855,#0009);padding:24px 14px;display:flex;align-items:flex-start}
+#imagine-android-preview .dialog{width:100%;background:var(--im-surface);border:1px solid var(--im-line);border-radius:18px;padding:20px;margin-top:64px;box-shadow:0 14px 40px #0002}
+#imagine-android-preview .dialog-head{margin-bottom:14px}
+#imagine-android-preview .dialog-head h2{margin:0;font-size:20px}
+#imagine-android-preview .menu{display:flex;flex-direction:column;gap:6px}
+#imagine-android-preview .menu button{text-align:left;width:100%}
+#imagine-android-preview .toast{position:absolute;z-index:8;left:18px;right:18px;bottom:28px;background:var(--im-green);color:var(--im-on-green);padding:12px 16px;border-radius:12px;font-size:13px;box-shadow:0 8px 28px #0002}
+#imagine-android-preview .history-item{padding:16px 0;border-bottom:1px solid var(--im-line)}
+#imagine-android-preview .history-item p{margin-bottom:8px}
+#imagine-android-preview .history-item .row{flex-wrap:wrap}
+#imagine-android-preview .form-note{color:var(--im-muted);font-size:12px;line-height:1.7}
+#imagine-android-preview .work-heading strong,#imagine-android-preview .work-heading small{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#imagine-android-preview .phone .drawer-trigger{width:44px;flex:none;padding:8px;font-size:20px}
+#imagine-android-preview .edge-swipe{position:absolute;z-index:2;left:0;top:94px;bottom:24px;width:18px;touch-action:pan-y}
+#imagine-android-preview .drawer-layer{position:absolute;inset:30px 0 24px;z-index:3;visibility:hidden;pointer-events:none;transition:visibility 220ms}
+#imagine-android-preview .drawer-layer.is-open,#imagine-android-preview .drawer-layer.is-dragging{visibility:visible;pointer-events:auto}
+#imagine-android-preview .drawer-scrim{position:absolute;inset:0;background:light-dark(#14221855,#0009);opacity:0;transition:opacity 220ms}
+#imagine-android-preview .drawer{position:relative;width:86%;max-width:324px;min-height:100%;background:var(--im-bg);border-right:1px solid var(--im-line);transform:translateX(-100%);transition:transform 220ms cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:10px 12px;touch-action:pan-y;box-shadow:12px 0 28px light-dark(#14221812,#0003)}
+#imagine-android-preview .drawer-layer.is-open .drawer{transform:translateX(0)}
+#imagine-android-preview .drawer-layer.is-open .drawer-scrim{opacity:1}
+#imagine-android-preview .drawer-layer.is-dragging .drawer,#imagine-android-preview .drawer-layer.is-dragging .drawer-scrim{transition:none}
+#imagine-android-preview .drawer-title{padding:4px 6px 12px;align-items:flex-start}
+#imagine-android-preview .drawer-title h2{font-size:21px;margin:5px 0 0}
+#imagine-android-preview .drawer-title small{display:block;padding-top:4px}
+#imagine-android-preview .drawer-list{padding:14px 0;flex:1}
+#imagine-android-preview .drawer-row{display:flex;align-items:center;border-radius:10px;margin-bottom:4px}
+#imagine-android-preview .drawer-row.is-current,#imagine-android-preview .phone .tree-file.is-current{background:var(--im-bubble);color:var(--im-green)}
+#imagine-android-preview .phone .drawer-item{flex:1;min-width:0;text-align:left;padding:12px 10px}
+#imagine-android-preview .drawer-item strong{display:block;font-weight:500;overflow-wrap:anywhere}
+#imagine-android-preview .drawer-item small{display:block;font-size:12px;margin-top:5px}
+#imagine-android-preview .drawer-footer{border-top:1px solid var(--im-line);padding:10px 0 0;display:flex;align-items:center;justify-content:space-between}
+#imagine-android-preview .drawer-new{display:flex;align-items:center;gap:6px}
+#imagine-android-preview .drawer-new button{flex:1}
+#imagine-android-preview .tree-folder{margin:2px 0}
+#imagine-android-preview .tree-folder summary{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 9px;list-style:none;border-radius:8px;overflow-wrap:anywhere}
+#imagine-android-preview .tree-folder summary::-webkit-details-marker{display:none}
+#imagine-android-preview .tree-folder summary:hover{background:var(--im-bubble)}
+#imagine-android-preview .tree-folder .chevron{display:inline-block;transition:transform 160ms;transform:rotate(-90deg);color:var(--im-muted)}
+#imagine-android-preview .tree-folder[open]&gt;summary .chevron{transform:rotate(0)}
+#imagine-android-preview .tree-children{padding-left:12px;margin-left:10px;border-left:1px solid var(--im-line)}
+#imagine-android-preview .phone .tree-file{width:100%;text-align:left;display:flex;align-items:center;gap:8px;padding:10px 9px;min-height:48px;margin:2px 0}
+#imagine-android-preview .tree-file strong{display:block;font-weight:500;overflow-wrap:anywhere}
+#imagine-android-preview .tree-file small{display:block;font-size:11px;margin-top:3px;overflow-wrap:anywhere}
+#imagine-android-preview .tree-mark{width:14px;flex:none;color:var(--im-muted);font-size:16px}
+#imagine-android-preview .drawer svg{flex:none}
+@media(prefers-reduced-motion:reduce){#imagine-android-preview .drawer-layer,#imagine-android-preview .drawer,#imagine-android-preview .drawer-scrim,#imagine-android-preview .tree-folder .chevron{transition:none}}
+#imagine-android-preview [hidden]{display:none!important}
+@media(max-width:400px){#imagine-android-preview{padding:8px 0}#imagine-android-preview .phone{border-radius:18px}#imagine-android-preview .content{padding:20px 16px}#imagine-android-preview .book{padding:14px 12px;gap:10px}#imagine-android-preview .phone button{padding-left:10px;padding-right:10px}}
+&lt;/style&gt;
+&lt;div id=&quot;imagine-android-preview&quot; class=&quot;viz-dotted-background&quot;&gt;
+  &lt;div class=&quot;phone&quot; aria-label=&quot;Imagine Android 交互演示&quot;&gt;
+    &lt;div class=&quot;statusbar&quot; aria-hidden=&quot;true&quot;&gt;&lt;span&gt;9:41&lt;/span&gt;&lt;span class=&quot;camera&quot;&gt;&lt;/span&gt;&lt;span&gt;5G · 100%&lt;/span&gt;&lt;/div&gt;
+    &lt;div class=&quot;screen&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;gesture&quot; aria-hidden=&quot;true&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;edge-swipe&quot; aria-hidden=&quot;true&quot; hidden&gt;&lt;/div&gt;
+    &lt;div class=&quot;drawer-layer&quot; aria-hidden=&quot;true&quot; inert&gt;&lt;div class=&quot;drawer-scrim&quot;&gt;&lt;/div&gt;&lt;aside class=&quot;drawer&quot; id=&quot;im-demo-drawer&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-label=&quot;对话列表&quot;&gt;&lt;/aside&gt;&lt;/div&gt;
+    &lt;div class=&quot;overlay&quot; hidden&gt;&lt;/div&gt;
+    &lt;div class=&quot;toast&quot; role=&quot;status&quot; aria-live=&quot;polite&quot; hidden&gt;&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;
+(()=&gt;{
+const root=document.getElementById(&#x27;imagine-android-preview&#x27;);
+const $=s=&gt;root.querySelector(s),screen=$(&#x27;.screen&#x27;),phone=$(&#x27;.phone&#x27;),overlay=$(&#x27;.overlay&#x27;);
+const esc=s=&gt;String(s??&#x27;&#x27;).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g,c=&gt;({&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;,&quot;&#x27;&quot;:&#x27;&amp;#39;&#x27;}[c]));
+const chapter=&#x27;# 第一章 · 雾中的来信\n\n雾是在凌晨四点抵达港口的。\n\n林舟推开钟表铺的门时，门楣上的铜铃没有响。昨夜他明明修好了它。\n\n柜台上多了一封信。没有邮票，也没有署名，信封被海水浸过，边缘泛起细小的盐霜。\n\n他认得上面的字迹。那是父亲的字。而父亲已经失踪了十七年。\n\n“别等灯塔亮起。”\n\n信纸上只有这一行。\n\n林舟抬起头。隔着街道尽头的雾，他看见山上的旧灯塔，亮了一下。&#x27;;
+const docs=[{id:&#x27;chapter&#x27;,title:&#x27;第一章 · 雾中的来信&#x27;,path:&#x27;chapters/01.md&#x27;,content:chapter},{id:&#x27;background&#x27;,title:&#x27;背景设定&#x27;,path:&#x27;background.md&#x27;,content:&#x27;# 背景设定\n\n故事发生在沿海小城雾港。每年十月，大雾会遮住海岸，港口的船只也随之停航。\n\n## 林舟\n\n二十八岁，经营祖传钟表铺。父亲十七年前在一次海上救援中失踪。\n\n## 旧灯塔\n\n位于城北的悬崖上，废弃多年。当地人说，塔灯亮起时，总有人会收到一封不该收到的信。&#x27;},{id:&#x27;outline&#x27;,title:&#x27;故事大纲&#x27;,path:&#x27;outline.md&#x27;,content:&#x27;# 故事大纲\n\n## 第一幕 · 来信\n\n林舟收到父亲的信，决定调查旧灯塔。\n\n## 第二幕 · 潮汐\n\n他在航海日志里发现，父亲当年的救援并非偶然。\n\n## 第三幕 · 归航\n\n真相随潮水露出，林舟必须决定是否回信。&#x27;},{id:&#x27;style&#x27;,title:&#x27;风格指引&#x27;,path:&#x27;style.md&#x27;,content:&#x27;# 风格指引\n\n用具体的声音、气味和动作营造气氛，避免直接解释人物情绪。\n\n段落短一些，给悬念留出停顿。对白克制，保留人物各自的秘密。&#x27;}];
+const sampleMessages=[{role:&#x27;user&#x27;,text:&#x27;把第一章的开头写得更有悬念一点，保留钟表铺和父亲来信的设定。&#x27;},{role:&#x27;assistant&#x27;,text:&#x27;我把异常放在了日常细节里：修好的铜铃没有响、信封上的盐霜，以及一封来自失踪父亲的信。\n\n最后让灯塔亮起，回应信中的警告，把悬念留在章末。&#x27;,change:true}];
+const makeBook=(id,title,description,messages=[])=&gt;({id,title,description,docs:JSON.parse(JSON.stringify(docs)),sessions:[{id:&#x27;s1&#x27;,title:messages.length?&#x27;第一章开篇调整&#x27;:&#x27;新会话&#x27;,messages:JSON.parse(JSON.stringify(messages)),draft:&#x27;&#x27;}],history:[],deleted:false});
+let books=[makeBook(&#x27;fog&#x27;,&#x27;雾港来信&#x27;,&#x27;海边小城，一封迟到了十七年的信。&#x27;,sampleMessages),makeBook(&#x27;summer&#x27;,&#x27;夏日留声机&#x27;,&#x27;关于重逢、旧唱片和一个漫长的夏天。&#x27;)];
+books[1].docs=[{id:&#x27;background&#x27;,title:&#x27;故事设定&#x27;,path:&#x27;background.md&#x27;,content:&#x27;# 夏日留声机\n\n六月，许知遥回到外婆住过的海边小城。整理旧屋时，她找到一台留声机，和一张标注着自己名字的唱片。&#x27;}];
+books[0].history=[{title:&#x27;调整第一章开篇&#x27;,docId:&#x27;chapter&#x27;,before:chapter.replace(&#x27;雾是在凌晨四点抵达港口的。&#x27;,&#x27;那天早晨，港口起了雾。&#x27;),version:2,time:&#x27;今天 09:38&#x27;}];
+books[0].sessions.push({id:&#x27;s2&#x27;,title:&#x27;林舟与父亲的关系&#x27;,messages:[{role:&#x27;user&#x27;,text:&#x27;林舟为什么始终相信父亲还活着？&#x27;},{role:&#x27;assistant&#x27;,text:&#x27;可以给他一个只有父子两人才知道的约定：等旧钟走准了，父亲就回家。十七年来，他一直在修那只钟。&#x27;}],draft:&#x27;&#x27;},{id:&#x27;s3&#x27;,title:&#x27;雾港的世界设定&#x27;,messages:[{role:&#x27;user&#x27;,text:&#x27;想让雾港有一种安静却不安的气氛。&#x27;},{role:&#x27;assistant&#x27;,text:&#x27;让日常秩序里出现轻微的错位：街上的钟总慢两分钟，渔船返港时不鸣笛，邮差只在退潮时送信。&#x27;}],draft:&#x27;&#x27;});
+books[0].docs.push({id:&#x27;chapter2&#x27;,title:&#x27;第二章 · 潮声&#x27;,path:&#x27;chapters/02.md&#x27;,content:&#x27;# 第二章 · 潮声\n\n林舟把信折回去，塞进外套内袋。门外的雾比来时更深，街角卖早点的炉火，像一枚快要熄灭的灯芯。\n\n他决定去灯塔看看。&#x27;},{id:&#x27;linzhou&#x27;,title:&#x27;林舟&#x27;,path:&#x27;characters/main/lin-zhou.md&#x27;,content:&#x27;# 林舟\n\n二十八岁，钟表匠。不善言辞，习惯在思考时转动手里的齿轮。\n\n父亲离开时留下了一只走不准的旧钟。他相信，只要把它修好，父亲就会回来。&#x27;});
+let state={page:&#x27;work&#x27;,bookId:&#x27;fog&#x27;,tab:&#x27;chat&#x27;,sessionId:&#x27;s1&#x27;,docId:&#x27;chapter&#x27;,contextId:&#x27;background&#x27;,theme:&#x27;system&#x27;,uiSize:14,chatSize:15,documentSize:16},backTo=&#x27;library&#x27;,editing=false,running=false,runTimer=null,runSession=null,editorDraft=null,toastTimer=null;
+let drawerOpen=false,drawerFocus=null,swipe=null,suppressClick=false;
+const closedFolders=new Set(),drawerLayer=$(&#x27;.drawer-layer&#x27;),drawer=$(&#x27;.drawer&#x27;),scrim=$(&#x27;.drawer-scrim&#x27;);
+let provider={name:&#x27;Kimi&#x27;,model:&#x27;kimi-k2.5&#x27;,protocol:&#x27;OpenAI 兼容&#x27;,url:&#x27;https://api.moonshot.cn/v1&#x27;};
+const book=()=&gt;books.find(b=&gt;b.id===state.bookId)||books[0],session=()=&gt;book().sessions.find(s=&gt;s.id===state.sessionId)||book().sessions[0],doc=()=&gt;book().docs.find(d=&gt;d.id===state.docId)||book().docs[0];
+const button=(action,label,cls=&#x27;&#x27;,data=&#x27;&#x27;)=&gt;`&lt;button type=&quot;button&quot; class=&quot;cursor-interaction ${cls}&quot; data-action=&quot;${action}&quot; ${data}&gt;${label}&lt;/button&gt;`;
+const markdown=s=&gt;esc(s).split(&#x27;\n\n&#x27;).map(p=&gt;p.startsWith(&#x27;# &#x27;)?`&lt;h1&gt;${p.slice(2)}&lt;/h1&gt;`:p.startsWith(&#x27;## &#x27;)?`&lt;h2&gt;${p.slice(3)}&lt;/h2&gt;`:`&lt;p&gt;${p.replace(/\n/g,&#x27;&lt;br&gt;&#x27;)}&lt;/p&gt;`).join(&#x27;&#x27;);
+function applyAppearance(){phone.style.colorScheme=state.theme===&#x27;system&#x27;?&#x27;light dark&#x27;:state.theme;phone.style.setProperty(&#x27;--im-ui&#x27;,state.uiSize+&#x27;px&#x27;);phone.style.setProperty(&#x27;--im-chat&#x27;,state.chatSize+&#x27;px&#x27;);phone.style.setProperty(&#x27;--im-doc&#x27;,state.documentSize+&#x27;px&#x27;)}
+function restoreSaved(saved){const p=saved?.privateContent;if(!p)return;for(const key of [&#x27;theme&#x27;,&#x27;uiSize&#x27;,&#x27;chatSize&#x27;,&#x27;documentSize&#x27;]){if(p[key]!=null)state[key]=p[key]}if([&#x27;library&#x27;,&#x27;work&#x27;,&#x27;settings&#x27;,&#x27;files&#x27;,&#x27;history&#x27;].includes(p.page))state.page=p.page;if([&#x27;chat&#x27;,&#x27;document&#x27;].includes(p.tab))state.tab=p.tab;applyAppearance();render()}
+function remember(){const {page,tab,theme,uiSize,chatSize,documentSize}=state;window.openai?.setWidgetState?.({modelContent:{view:page,tab,theme},privateContent:{page,tab,theme,uiSize,chatSize,documentSize}})?.catch(()=&gt;{})}
+function toast(message){clearTimeout(toastTimer);$(&#x27;.toast&#x27;).textContent=message;$(&#x27;.toast&#x27;).hidden=false;toastTimer=setTimeout(()=&gt;$(&#x27;.toast&#x27;).hidden=true,2600)}
+function closeDialog(){overlay.hidden=true;overlay.innerHTML=&#x27;&#x27;;$(&#x27;.screen&#x27;).inert=false;$(&#x27;.screen&#x27;).removeAttribute(&#x27;aria-hidden&#x27;)}
+function modal(title,content){closeDrawer(false);overlay.innerHTML=`&lt;section class=&quot;dialog&quot; role=&quot;dialog&quot; aria-modal=&quot;true&quot; aria-label=&quot;${esc(title)}&quot;&gt;&lt;div class=&quot;dialog-head row between&quot;&gt;&lt;h2&gt;${esc(title)}&lt;/h2&gt;${button(&#x27;close&#x27;,&#x27;×&#x27;,&#x27;&#x27;,&#x27;aria-label=&quot;关闭&quot;&#x27;)}&lt;/div&gt;${content}&lt;/section&gt;`;overlay.hidden=false;screen.inert=true;screen.setAttribute(&#x27;aria-hidden&#x27;,&#x27;true&#x27;);overlay.querySelector(&#x27;input:not([readonly]),select,button&#x27;)?.focus()}
+function menu(title,items){modal(title,`&lt;div class=&quot;menu&quot;&gt;${items.map(i=&gt;button(i[0],esc(i[1]),&#x27;&#x27;,i[2]?`data-id=&quot;${esc(i[2])}&quot;`:&#x27;&#x27;)).join(&#x27;&#x27;)}&lt;/div&gt;`)}
+function header(title,sub,extra=&#x27;&#x27;){return `&lt;header class=&quot;topbar row&quot;&gt;${button(&#x27;back&#x27;,&#x27;‹&#x27;,&#x27;&#x27;,&#x27;aria-label=&quot;返回&quot;&#x27;)}&lt;div class=&quot;grow&quot;&gt;&lt;strong&gt;${esc(title)}&lt;/strong&gt;&lt;small&gt;${esc(sub)}&lt;/small&gt;&lt;/div&gt;${extra}&lt;/header&gt;`}
+function tabs(){return `&lt;nav class=&quot;tabs&quot; aria-label=&quot;工作区&quot;&gt;${button(&#x27;chat&#x27;,&#x27;对话&#x27;,state.tab===&#x27;chat&#x27;?&#x27;active&#x27;:&#x27;&#x27;,`aria-pressed=&quot;${state.tab===&#x27;chat&#x27;}&quot;`)}${button(&#x27;document&#x27;,&#x27;文稿&#x27;,state.tab===&#x27;document&#x27;?&#x27;active&#x27;:&#x27;&#x27;,`aria-pressed=&quot;${state.tab===&#x27;document&#x27;}&quot;`)}&lt;/nav&gt;`}
+function workHeader(){return `&lt;header class=&quot;topbar row&quot;&gt;${button(&#x27;open-drawer&#x27;,&#x27;☰&#x27;,&#x27;drawer-trigger&#x27;,`aria-label=&quot;${state.tab===&#x27;chat&#x27;?&#x27;打开对话列表&#x27;:&#x27;打开文稿目录&#x27;}&quot; aria-expanded=&quot;${drawerOpen}&quot; aria-controls=&quot;im-demo-drawer&quot;`)}&lt;div class=&quot;grow work-heading&quot;&gt;&lt;strong data-tooltip=&quot;${esc(state.tab===&#x27;chat&#x27;?session().title:doc().title)}&quot;&gt;${esc(state.tab===&#x27;chat&#x27;?session().title:doc().title)}&lt;/strong&gt;&lt;small&gt;${esc(book().title)}&lt;/small&gt;&lt;/div&gt;${state.tab===&#x27;document&#x27;?button(&#x27;edit&#x27;,&#x27;编辑&#x27;):&#x27;&#x27;}${button(&#x27;work-menu&#x27;,&#x27;•••&#x27;,&#x27;&#x27;,&#x27;aria-label=&quot;作品操作&quot;&#x27;)}&lt;/header&gt;`}
+function fileTree(){
+ const tree={folders:new Map(),files:[]};
+ for(const d of book().docs){const parts=d.path.split(&#x27;/&#x27;);let node=tree;for(const part of parts.slice(0,-1)){if(!node.folders.has(part))node.folders.set(part,{folders:new Map(),files:[]});node=node.folders.get(part)}node.files.push(d)}
+ function walk(node,parent=&#x27;&#x27;){return [...node.folders].map(([name,child])=&gt;{const path=parent+name+&#x27;/&#x27;;return `&lt;details class=&quot;tree-folder&quot; data-folder=&quot;${esc(path)}&quot; ${closedFolders.has(book().id+&#x27;:&#x27;+path)?&#x27;&#x27;:&#x27;open&#x27;}&gt;&lt;summary class=&quot;cursor-interaction&quot;&gt;&lt;span class=&quot;chevron&quot; aria-hidden=&quot;true&quot;&gt;▾&lt;/span&gt;&lt;span&gt;${esc(name)}&lt;/span&gt;&lt;/summary&gt;&lt;div class=&quot;tree-children&quot;&gt;${walk(child,path)}&lt;/div&gt;&lt;/details&gt;`}).join(&#x27;&#x27;)+node.files.map(d=&gt;button(&#x27;open-doc&#x27;,`&lt;span class=&quot;tree-mark&quot; aria-hidden=&quot;true&quot;&gt;·&lt;/span&gt;&lt;span class=&quot;grow&quot;&gt;&lt;strong&gt;${esc(d.title)}&lt;/strong&gt;&lt;small&gt;${esc(d.path.split(&#x27;/&#x27;).at(-1))}&lt;/small&gt;&lt;/span&gt;${d.id===state.docId?&#x27;&lt;span aria-hidden=&quot;true&quot;&gt;✓&lt;/span&gt;&#x27;:&#x27;&#x27;}`,&#x27;tree-file&#x27;+(d.id===state.docId?&#x27; is-current&#x27;:&#x27;&#x27;),`data-id=&quot;${esc(d.id)}&quot; ${d.id===state.docId?&#x27;aria-current=&quot;true&quot;&#x27;:&#x27;&#x27;}`)).join(&#x27;&#x27;)}
+ return walk(tree);
+}
+function drawDrawer(){
+ const chat=state.tab===&#x27;chat&#x27;;drawer.setAttribute(&#x27;aria-label&#x27;,chat?&#x27;对话列表&#x27;:&#x27;文稿目录&#x27;);
+ drawer.innerHTML=`&lt;div class=&quot;drawer-title row between&quot;&gt;&lt;div class=&quot;grow&quot;&gt;&lt;small&gt;${esc(book().title)}&lt;/small&gt;&lt;h2&gt;${chat?&#x27;对话&#x27;:&#x27;文稿目录&#x27;}&lt;/h2&gt;&lt;/div&gt;${button(&#x27;close-drawer&#x27;,&#x27;×&#x27;,&#x27;&#x27;,&#x27;aria-label=&quot;收起侧栏&quot;&#x27;)}&lt;/div&gt;&lt;div class=&quot;drawer-new&quot;&gt;${chat?button(&#x27;new-session&#x27;,&#x27;＋ 新建对话&#x27;,&#x27;primary&#x27;):button(&#x27;new-chapter&#x27;,&#x27;＋ 新建章节&#x27;,&#x27;primary&#x27;)+button(&#x27;new-file&#x27;,&#x27;新建文件&#x27;,&#x27;outline&#x27;)}&lt;/div&gt;&lt;nav class=&quot;drawer-list&quot; aria-label=&quot;${chat?&#x27;对话列表&#x27;:&#x27;文稿目录&#x27;}&quot;&gt;${chat?book().sessions.map(s=&gt;`&lt;div class=&quot;drawer-row ${s===session()?&#x27;is-current&#x27;:&#x27;&#x27;}&quot;&gt;${button(&#x27;select-session&#x27;,`&lt;strong&gt;${esc(s.title)}&lt;/strong&gt;&lt;small&gt;${s===session()?&#x27;当前对话&#x27;:s.draft?&#x27;有未发送草稿&#x27;:s.messages.length+&#x27; 条消息&#x27;}&lt;/small&gt;`,&#x27;drawer-item&#x27;,`data-id=&quot;${esc(s.id)}&quot; ${s===session()?&#x27;aria-current=&quot;true&quot;&#x27;:&#x27;&#x27;}`)}${s===session()?button(&#x27;session-options&#x27;,&#x27;•••&#x27;,&#x27;&#x27;,&#x27;aria-label=&quot;当前对话操作&quot;&#x27;):&#x27;&#x27;}&lt;/div&gt;`).join(&#x27;&#x27;):fileTree()}&lt;/nav&gt;&lt;footer class=&quot;drawer-footer&quot;&gt;${button(&#x27;library&#x27;,&#x27;‹ 作品库&#x27;)}${button(&#x27;settings&#x27;,&#x27;设置&#x27;)}&lt;/footer&gt;`;
+}
+function clearDragStyle(){drawer.style.transform=&#x27;&#x27;;scrim.style.opacity=&#x27;&#x27;;drawerLayer.classList.remove(&#x27;is-dragging&#x27;)}
+function openDrawer(){if(state.page!==&#x27;work&#x27;)return;closeDialog();drawerFocus=screen.contains(document.activeElement)?document.activeElement:$(&#x27;[data-action=&quot;open-drawer&quot;]&#x27;);drawDrawer();drawerOpen=true;drawerLayer.inert=false;drawerLayer.removeAttribute(&#x27;aria-hidden&#x27;);clearDragStyle();drawerLayer.classList.add(&#x27;is-open&#x27;);$(&#x27;[data-action=&quot;open-drawer&quot;]&#x27;)?.setAttribute(&#x27;aria-expanded&#x27;,&#x27;true&#x27;);drawer.querySelector(&#x27;[data-action=&quot;close-drawer&quot;]&#x27;).focus();screen.inert=true;screen.setAttribute(&#x27;aria-hidden&#x27;,&#x27;true&#x27;)}
+function closeDrawer(restoreFocus=true){if(!drawerOpen&amp;&amp;!drawerLayer.classList.contains(&#x27;is-dragging&#x27;))return;drawerOpen=false;screen.inert=!overlay.hidden;if(overlay.hidden)screen.removeAttribute(&#x27;aria-hidden&#x27;);if(drawer.contains(document.activeElement))document.activeElement.blur();if(restoreFocus&amp;&amp;overlay.hidden){const target=drawerFocus?.isConnected?drawerFocus:$(&#x27;[data-action=&quot;open-drawer&quot;]&#x27;);target?.focus()}drawerLayer.classList.remove(&#x27;is-open&#x27;);clearDragStyle();drawerLayer.inert=true;drawerLayer.setAttribute(&#x27;aria-hidden&#x27;,&#x27;true&#x27;);$(&#x27;[data-action=&quot;open-drawer&quot;]&#x27;)?.setAttribute(&#x27;aria-expanded&#x27;,&#x27;false&#x27;)}
+function go(page){closeDrawer(false);closeDialog();state.page=page;render();remember()}
+function render(){
+applyAppearance();
+$(&#x27;.edge-swipe&#x27;).hidden=state.page!==&#x27;work&#x27;;
+if(state.page===&#x27;library&#x27;||state.page===&#x27;trash&#x27;){
+ const trash=state.page===&#x27;trash&#x27;;screen.innerHTML=`&lt;header class=&quot;topbar row between&quot;&gt;&lt;span class=&quot;brand&quot;&gt;Imagine&lt;/span&gt;&lt;div class=&quot;row&quot;&gt;${button(trash?&#x27;library&#x27;:&#x27;trash&#x27;,trash?&#x27;作品库&#x27;:&#x27;回收站&#x27;)}${button(&#x27;settings&#x27;,&#x27;设置&#x27;)}&lt;/div&gt;&lt;/header&gt;&lt;main class=&quot;content&quot;&gt;&lt;div class=&quot;intro&quot;&gt;&lt;small&gt;你的故事，随时续写&lt;/small&gt;&lt;h1 style=&quot;margin-top:10px&quot;&gt;${trash?&#x27;回收站&#x27;:&#x27;作品&#x27;}&lt;/h1&gt;&lt;p&gt;${trash?&#x27;移出的作品仍保存在本机，可随时恢复。&#x27;:&#x27;从一个念头开始，慢慢写成自己的世界。&#x27;}&lt;/p&gt;&lt;/div&gt;${books.filter(b=&gt;b.deleted===trash).map(b=&gt;`&lt;article class=&quot;book&quot;&gt;&lt;span class=&quot;cover&quot;&gt;${esc(b.title.slice(0,1))}&lt;/span&gt;${button(trash?&#x27;restore-book&#x27;:&#x27;open-book&#x27;,`&lt;strong&gt;${esc(b.title)}&lt;/strong&gt;&lt;small&gt;${esc(trash?&#x27;点按恢复&#x27;:b.description)}&lt;/small&gt;`,&#x27;open-book&#x27;,`data-id=&quot;${b.id}&quot;`)}${trash?&#x27;&#x27;:button(&#x27;book-menu&#x27;,&#x27;•••&#x27;,&#x27;&#x27;,`data-id=&quot;${b.id}&quot; aria-label=&quot;作品操作&quot;`)}&lt;/article&gt;`).join(&#x27;&#x27;)||&#x27;&lt;p class=&quot;empty&quot;&gt;这里还没有作品&lt;/p&gt;&#x27;}${trash?&#x27;&#x27;:`&lt;div class=&quot;row&quot;&gt;${button(&#x27;new-book&#x27;,&#x27;＋ 新建作品&#x27;,&#x27;primary grow&#x27;)}${button(&#x27;import&#x27;,&#x27;导入&#x27;,&#x27;outline&#x27;)}&lt;/div&gt;`}&lt;/main&gt;`;
+}else if(state.page===&#x27;work&#x27;){
+ const b=book(),d=doc(),s=session();screen.innerHTML=workHeader()+tabs()+(state.tab===&#x27;document&#x27;?`&lt;main class=&quot;content document&quot;&gt;${markdown(d.content)}&lt;/main&gt;`:`&lt;main class=&quot;content messages&quot;&gt;${s.messages.map((m,i)=&gt;`&lt;article class=&quot;message ${m.role}&quot;&gt;&lt;div class=&quot;who&quot;&gt;${m.role===&#x27;user&#x27;?&#x27;你&#x27;:&#x27;Imagine&#x27;}&lt;/div&gt;&lt;div class=&quot;bubble&quot;&gt;${m.role===&#x27;user&#x27;?esc(m.text):markdown(m.text)}&lt;/div&gt;${m.role===&#x27;user&#x27;&amp;&amp;i===s.messages.map(x=&gt;x.role).lastIndexOf(&#x27;user&#x27;)?button(&#x27;edit-message&#x27;,&#x27;编辑重发&#x27;,&#x27;edit-message&#x27;):&#x27;&#x27;}${m.change?`&lt;div class=&quot;change&quot;&gt;&lt;strong&gt;已更新 · 第一章&lt;/strong&gt;&lt;small&gt;调整开篇节奏，增加灯塔的伏笔&lt;/small&gt;&lt;div class=&quot;row&quot;&gt;${button(&#x27;view-change&#x27;,&#x27;查看修改&#x27;)}${button(&#x27;rollback&#x27;,&#x27;回滚&#x27;)}&lt;/div&gt;&lt;/div&gt;&lt;details class=&quot;activity&quot;&gt;&lt;summary class=&quot;cursor-interaction&quot;&gt;▸ 查看思考与工具记录&lt;/summary&gt;&lt;p&gt;读取了背景设定与第一章。&lt;br&gt;保留人物关系，调整开篇细节。&lt;br&gt;已保存文稿修改。&lt;/p&gt;&lt;/details&gt;`:&#x27;&#x27;}&lt;/article&gt;`).join(&#x27;&#x27;)||&#x27;&lt;div class=&quot;empty&quot;&gt;聊聊你的想法。&lt;br&gt;设定、情节或一句突然想到的对白。&lt;/div&gt;&#x27;}${running&amp;&amp;runSession===s?&#x27;&lt;div class=&quot;message muted&quot; role=&quot;status&quot;&gt;Imagine 正在构思…&lt;/div&gt;&#x27;:&#x27;&#x27;}&lt;/main&gt;&lt;footer class=&quot;compose&quot;&gt;${editing?`&lt;div class=&quot;edit-banner&quot;&gt;编辑最近一条消息 · 后续回复将另存为旧分支 ${button(&#x27;cancel-edit&#x27;,&#x27;取消&#x27;)}&lt;/div&gt;`:&#x27;&#x27;}&lt;div class=&quot;context&quot;&gt;${button(&#x27;context&#x27;,state.contextId?&#x27;参考：&#x27;+esc(b.docs.find(d=&gt;d.id===state.contextId)?.title||&#x27;背景设定&#x27;)+&#x27; ▾&#x27;:&#x27;不指定参考文稿 ▾&#x27;)}&lt;/div&gt;&lt;textarea id=&quot;im-demo-prompt&quot; aria-label=&quot;创作消息&quot; placeholder=&quot;继续聊聊你的故事…&quot; rows=&quot;2&quot;&gt;${esc(s.draft)}&lt;/textarea&gt;&lt;div class=&quot;row&quot;&gt;${button(&#x27;choose-model&#x27;,esc(provider.name),&#x27;grow&#x27;)}${running?button(&#x27;stop&#x27;,&#x27;停止&#x27;):&#x27;&#x27;}${button(&#x27;send&#x27;,&#x27;发送 ↑&#x27;,&#x27;primary&#x27;,running?&#x27;disabled&#x27;:&#x27;&#x27;)}&lt;/div&gt;&lt;small&gt;上下文估算 2% · 输入 2,340 / 输出预算 8,192 / 窗口 128K&lt;/small&gt;&lt;/footer&gt;`);
+}else if(state.page===&#x27;editor&#x27;){
+ const d=doc();screen.innerHTML=header(d.title,&#x27;编辑文稿&#x27;)+`&lt;textarea class=&quot;editor&quot; id=&quot;im-demo-editor&quot; aria-label=&quot;文稿正文&quot;&gt;${esc(editorDraft??d.content)}&lt;/textarea&gt;&lt;footer class=&quot;savebar row&quot;&gt;&lt;span class=&quot;grow&quot; id=&quot;im-demo-save-status&quot;&gt;尚未修改&lt;/span&gt;${button(&#x27;editor-more&#x27;,&#x27;更多&#x27;)}${button(&#x27;save&#x27;,&#x27;保存&#x27;,&#x27;primary&#x27;)}&lt;/footer&gt;`;
+}else if(state.page===&#x27;files&#x27;){
+ screen.innerHTML=header(book().title,&#x27;文稿目录&#x27;)+`&lt;main class=&quot;content&quot;&gt;${book().docs.map(d=&gt;button(&#x27;open-doc&#x27;,`&lt;span class=&quot;file-icon&quot;&gt;☷&lt;/span&gt;&lt;span class=&quot;grow&quot;&gt;&lt;strong&gt;${esc(d.title)}&lt;/strong&gt;&lt;small&gt;${esc(d.path)} · ${d.content.length} 字&lt;/small&gt;&lt;/span&gt;`,&#x27;file-row&#x27;,`data-id=&quot;${d.id}&quot;`)).join(&#x27;&#x27;)}&lt;div class=&quot;row&quot; style=&quot;margin-top:20px;flex-wrap:wrap&quot;&gt;${button(&#x27;new-chapter&#x27;,&#x27;＋ 新建章节&#x27;,&#x27;primary&#x27;)}${button(&#x27;new-file&#x27;,&#x27;＋ 新建文件&#x27;,&#x27;outline&#x27;)}&lt;/div&gt;&lt;/main&gt;`;
+}else if(state.page===&#x27;history&#x27;){
+ screen.innerHTML=header(book().title,&#x27;版本记录&#x27;)+`&lt;main class=&quot;content&quot;&gt;${book().history.map((h,i)=&gt;`&lt;section class=&quot;history-item&quot;&gt;&lt;p&gt;${esc(h.title)}&lt;/p&gt;&lt;small&gt;${esc(h.time)} · v.${h.version}&lt;/small&gt;&lt;div class=&quot;row&quot;&gt;${button(&#x27;history-view&#x27;,&#x27;查看&#x27;,&#x27;&#x27;,`data-index=&quot;${i}&quot;`)}${button(&#x27;history-restore&#x27;,&#x27;恢复此版本之前的文稿&#x27;,&#x27;&#x27;,`data-index=&quot;${i}&quot;`)}&lt;/div&gt;&lt;/section&gt;`).join(&#x27;&#x27;)||&#x27;&lt;p class=&quot;empty&quot;&gt;还没有修改记录&lt;/p&gt;&#x27;}&lt;/main&gt;`;
+}else if(state.page===&#x27;settings&#x27;){
+ screen.innerHTML=header(&#x27;设置&#x27;,&#x27;模型与本地数据&#x27;)+`&lt;main class=&quot;content&quot;&gt;&lt;section class=&quot;section-card&quot;&gt;&lt;h2&gt;模型服务&lt;/h2&gt;&lt;p&gt;作品保存在手机。发送消息时，相关内容会发给你选择的模型服务商。&lt;/p&gt;&lt;div class=&quot;row&quot;&gt;${button(&#x27;choose-model&#x27;,esc(provider.name)+&#x27; ✓&lt;small style=&quot;display:block&quot;&gt;&#x27;+esc(provider.model)+&#x27;&lt;/small&gt;&#x27;,&#x27;grow&#x27;)}${button(&#x27;provider&#x27;,&#x27;编辑&#x27;)}&lt;/div&gt;${button(&#x27;provider&#x27;,&#x27;添加模型&#x27;,&#x27;primary&#x27;)}&lt;/section&gt;&lt;section class=&quot;section-card&quot;&gt;&lt;h2&gt;外观&lt;/h2&gt;&lt;label&gt;主题&lt;select id=&quot;im-demo-theme&quot;&gt;&lt;option value=&quot;dark&quot; ${state.theme===&#x27;dark&#x27;?&#x27;selected&#x27;:&#x27;&#x27;}&gt;深色&lt;/option&gt;&lt;option value=&quot;light&quot; ${state.theme===&#x27;light&#x27;?&#x27;selected&#x27;:&#x27;&#x27;}&gt;浅色&lt;/option&gt;&lt;option value=&quot;system&quot; ${state.theme===&#x27;system&#x27;?&#x27;selected&#x27;:&#x27;&#x27;}&gt;跟随系统&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;${[[&#x27;uiSize&#x27;,&#x27;界面字号&#x27;,12,18],[&#x27;chatSize&#x27;,&#x27;对话字号&#x27;,13,24],[&#x27;documentSize&#x27;,&#x27;正文字号&#x27;,14,28]].map(([k,label,min,max])=&gt;`&lt;label&gt;${label}&lt;input type=&quot;range&quot; data-size=&quot;${k}&quot; min=&quot;${min}&quot; max=&quot;${max}&quot; value=&quot;${state[k]}&quot;&gt;&lt;output data-output=&quot;${k}&quot;&gt;${state[k]} px&lt;/output&gt;&lt;/label&gt;`).join(&#x27;&#x27;)}${button(&#x27;reset-theme&#x27;,&#x27;恢复默认&#x27;)}&lt;/section&gt;&lt;section class=&quot;section-card&quot;&gt;&lt;h2&gt;本地保存&lt;/h2&gt;&lt;p&gt;请定期导出完整作品包。首版不会自动同步到电脑，也不会在锁屏后持续生成。卸载应用会删除本机作品；Android 系统自动备份已关闭。&lt;/p&gt;&lt;p&gt;Imagine Android 0.6.17 · 界面演示&lt;/p&gt;&lt;/section&gt;&lt;/main&gt;`;
+}
+}
+function providerDialog(){modal(&#x27;模型服务&#x27;,`&lt;form id=&quot;im-demo-provider&quot;&gt;&lt;div class=&quot;row&quot; style=&quot;flex-wrap:wrap;margin-bottom:14px&quot;&gt;${[&#x27;DeepSeek&#x27;,&#x27;Kimi&#x27;,&#x27;GLM&#x27;,&#x27;OpenAI&#x27;,&#x27;Anthropic&#x27;].map(n=&gt;button(&#x27;preset&#x27;,n,&#x27;outline&#x27;,`data-id=&quot;${n}&quot;`)).join(&#x27;&#x27;)}&lt;/div&gt;&lt;label&gt;名称&lt;input name=&quot;name&quot; value=&quot;${esc(provider.name)}&quot; required&gt;&lt;/label&gt;&lt;label&gt;API 地址&lt;input name=&quot;url&quot; value=&quot;${esc(provider.url)}&quot; required&gt;&lt;/label&gt;&lt;label&gt;协议&lt;select name=&quot;protocol&quot;&gt;&lt;option&gt;OpenAI 兼容&lt;/option&gt;&lt;option&gt;Anthropic&lt;/option&gt;&lt;/select&gt;&lt;/label&gt;&lt;label&gt;模型&lt;input name=&quot;model&quot; value=&quot;${esc(provider.model)}&quot; required&gt;&lt;/label&gt;&lt;label&gt;API Key&lt;input value=&quot;••••••••（示例）&quot; readonly aria-label=&quot;示例 API Key，不需要真实密钥&quot;&gt;&lt;/label&gt;&lt;p class=&quot;form-note&quot;&gt;演示不连接模型服务，无需填写真实密钥。&lt;/p&gt;&lt;button class=&quot;primary cursor-interaction&quot; type=&quot;button&quot; data-action=&quot;form-save&quot;&gt;保存并使用&lt;/button&gt;&lt;/form&gt;`)}
+function send(){const s=session(),value=s.draft.trim();if(!value)return toast(&#x27;先写一句你的想法&#x27;);if(running)return;if(editing){const i=s.messages.map(m=&gt;m.role).lastIndexOf(&#x27;user&#x27;);book().sessions.push({id:&#x27;s&#x27;+Date.now(),title:s.title+&#x27; · 旧分支&#x27;,messages:JSON.parse(JSON.stringify(s.messages)),draft:&#x27;&#x27;});s.messages=s.messages.slice(0,i);editing=false}s.messages.push({role:&#x27;user&#x27;,text:value});s.draft=&#x27;&#x27;;running=true;runSession=s;render();runTimer=setTimeout(()=&gt;{const response=/续写|继续|第二章/.test(value)?&#x27;可以让林舟先去确认灯塔有没有人，再从钟表铺里留下的细节展开调查。\n\n一个可用的开头是：\n\n他把信折回去，塞进外套内袋。门外的雾比来时更深，街角卖早点的炉火，像一枚快要熄灭的灯芯。\n\n这是演示回复。你可以继续输入想法，或切到文稿试试编辑。&#x27;:&#x27;我会沿着这个方向继续：先保留人物与已有设定，再用具体的动作推进情节，把解释留到后面。\n\n这是演示回复。正式 App 会把你的消息和所选参考文稿发给已配置的模型。&#x27;;s.messages.push({role:&#x27;assistant&#x27;,text:response});running=false;if(state.page===&#x27;work&#x27;)render()},850)}
+root.addEventListener(&#x27;toggle&#x27;,e=&gt;{if(!e.target.matches(&#x27;.tree-folder&#x27;))return;const key=book().id+&#x27;:&#x27;+e.target.dataset.folder;if(e.target.open)closedFolders.delete(key);else closedFolders.add(key)},true);
+phone.addEventListener(&#x27;pointerdown&#x27;,e=&gt;{if(e.button!==0||state.page!==&#x27;work&#x27;||!overlay.hidden)return;if(!drawerOpen&amp;&amp;!e.target.closest(&#x27;.edge-swipe&#x27;))return;swipe={id:e.pointerId,x:e.clientX,y:e.clientY,wasOpen:drawerOpen,active:false,dx:0};e.target.setPointerCapture(e.pointerId)});
+phone.addEventListener(&#x27;pointermove&#x27;,e=&gt;{
+ if(!swipe||e.pointerId!==swipe.id)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+ if(!swipe.active){if(Math.abs(dy)&gt;12&amp;&amp;Math.abs(dy)&gt;Math.abs(dx)){swipe=null;return}if(Math.abs(dx)&lt;10||Math.abs(dx)&lt;Math.abs(dy)*1.3)return;if((swipe.wasOpen&amp;&amp;dx&gt;0)||(!swipe.wasOpen&amp;&amp;dx&lt;0)){swipe=null;return}swipe.active=true;if(!swipe.wasOpen)drawDrawer();drawerLayer.classList.add(&#x27;is-dragging&#x27;);phone.setPointerCapture(e.pointerId)}
+ e.preventDefault();swipe.dx=dx;const width=drawer.getBoundingClientRect().width,offset=Math.max(-width,Math.min(0,swipe.wasOpen?dx:dx-width));drawer.style.transform=`translateX(${offset}px)`;scrim.style.opacity=String(1+offset/width);
+});
+function endSwipe(e,cancelled=false){if(!swipe||e.pointerId!==swipe.id)return;const g=swipe;swipe=null;if(phone.hasPointerCapture(e.pointerId))phone.releasePointerCapture(e.pointerId);if(!g.active)return;suppressClick=true;setTimeout(()=&gt;{suppressClick=false},0);const width=drawer.getBoundingClientRect().width,shouldOpen=cancelled?g.wasOpen:g.wasOpen?g.dx&gt;-Math.min(64,width*.25):g.dx&gt;Math.min(64,width*.25);if(shouldOpen)openDrawer();else closeDrawer()}
+phone.addEventListener(&#x27;pointerup&#x27;,e=&gt;endSwipe(e));phone.addEventListener(&#x27;pointercancel&#x27;,e=&gt;endSwipe(e,true));
+root.addEventListener(&#x27;input&#x27;,e=&gt;{if(e.target.id===&#x27;im-demo-prompt&#x27;)session().draft=e.target.value;if(e.target.id===&#x27;im-demo-editor&#x27;){editorDraft=e.target.value;$(&#x27;#im-demo-save-status&#x27;).textContent=&#x27;草稿已保存&#x27;}if(e.target.dataset.size){const k=e.target.dataset.size;state[k]=Number(e.target.value);applyAppearance();$(`[data-output=&quot;${k}&quot;]`).textContent=state[k]+&#x27; px&#x27;;remember()}});
+root.addEventListener(&#x27;change&#x27;,e=&gt;{if(e.target.id===&#x27;im-demo-theme&#x27;){state.theme=e.target.value;applyAppearance();remember()}});
+root.addEventListener(&#x27;keydown&#x27;,e=&gt;{if(e.key===&#x27;Escape&#x27;){if(drawerOpen){e.preventDefault();closeDrawer()}else closeDialog()}if(drawerOpen&amp;&amp;e.key===&#x27;Tab&#x27;){const targets=[...drawer.querySelectorAll(&#x27;button,summary,input,select&#x27;)].filter(n=&gt;!n.disabled&amp;&amp;n.getClientRects().length);const first=targets[0],last=targets.at(-1);if(e.shiftKey&amp;&amp;document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&amp;&amp;document.activeElement===last){e.preventDefault();first.focus()}}if(e.key===&#x27;Enter&#x27;&amp;&amp;e.target.closest(&#x27;form&#x27;)&amp;&amp;e.target.tagName!==&#x27;TEXTAREA&#x27;){e.preventDefault();const f=e.target.closest(&#x27;form&#x27;);if(f.reportValidity())f.dispatchEvent(new Event(&#x27;submit&#x27;,{bubbles:true,cancelable:true}))}});
+root.addEventListener(&#x27;click&#x27;,e=&gt;{
+if(suppressClick){e.preventDefault();e.stopPropagation();return}if(e.target===scrim)return closeDrawer();if(e.target===overlay)return closeDialog();const el=e.target.closest(&#x27;[data-action]&#x27;);if(!el)return;const action=el.dataset.action,id=el.dataset.id;
+switch(action){
+case&#x27;open-drawer&#x27;:openDrawer();break;
+case&#x27;close-drawer&#x27;:closeDrawer();break;
+case&#x27;session-options&#x27;:menu(&#x27;对话操作&#x27;,[[&#x27;rename-session&#x27;,&#x27;重命名当前对话&#x27;],[&#x27;delete-session&#x27;,&#x27;删除当前对话&#x27;]]);break;
+case&#x27;form-save&#x27;:{const f=el.closest(&#x27;form&#x27;);if(f.reportValidity())f.dispatchEvent(new Event(&#x27;submit&#x27;,{bubbles:true,cancelable:true}));break}
+case&#x27;close&#x27;:closeDialog();break;
+case&#x27;library&#x27;:go(&#x27;library&#x27;);break;
+case&#x27;trash&#x27;:go(&#x27;trash&#x27;);break;
+case&#x27;back&#x27;:if(state.page===&#x27;settings&#x27;)go(backTo);else if([&#x27;files&#x27;,&#x27;history&#x27;,&#x27;editor&#x27;].includes(state.page)){state.tab=&#x27;document&#x27;;go(&#x27;work&#x27;)}else go(&#x27;library&#x27;);break;
+case&#x27;settings&#x27;:backTo=state.page===&#x27;settings&#x27;?backTo:state.page;go(&#x27;settings&#x27;);break;
+case&#x27;open-book&#x27;:state.bookId=id;state.sessionId=book().sessions[0].id;state.docId=book().docs[0].id;state.tab=&#x27;chat&#x27;;editing=false;go(&#x27;work&#x27;);break;
+case&#x27;book-menu&#x27;:state.bookId=id;menu(&#x27;作品操作&#x27;,[[&#x27;rename-book&#x27;,&#x27;重命名&#x27;],[&#x27;delete-book&#x27;,&#x27;移到回收站&#x27;]]);break;
+case&#x27;delete-book&#x27;:book().deleted=true;go(&#x27;library&#x27;);toast(&#x27;已移到回收站&#x27;);break;
+case&#x27;restore-book&#x27;:books.find(b=&gt;b.id===id).deleted=false;go(&#x27;library&#x27;);toast(&#x27;作品已恢复&#x27;);break;
+case&#x27;new-book&#x27;:case&#x27;rename-book&#x27;:modal(action===&#x27;new-book&#x27;?&#x27;新建作品&#x27;:&#x27;重命名作品&#x27;,`&lt;form data-form=&quot;${action}&quot;&gt;&lt;label&gt;作品名称&lt;input name=&quot;title&quot; required maxlength=&quot;40&quot; value=&quot;${action===&#x27;rename-book&#x27;?esc(book().title):&#x27;&#x27;}&quot; placeholder=&quot;给你的故事起个名字&quot;&gt;&lt;/label&gt;&lt;label&gt;简介&lt;input name=&quot;description&quot; value=&quot;${action===&#x27;rename-book&#x27;?esc(book().description):&#x27;&#x27;}&quot; placeholder=&quot;一句话描述这个故事&quot;&gt;&lt;/label&gt;&lt;button class=&quot;primary cursor-interaction&quot; type=&quot;button&quot; data-action=&quot;form-save&quot;&gt;${action===&#x27;new-book&#x27;?&#x27;创建作品&#x27;:&#x27;保存&#x27;}&lt;/button&gt;&lt;/form&gt;`);break;
+case&#x27;import&#x27;:toast(&#x27;正式 App 可从手机选择完整作品包导入&#x27;);break;
+case&#x27;chat&#x27;:case&#x27;document&#x27;:state.tab=action;go(&#x27;work&#x27;);break;
+case&#x27;work-menu&#x27;:menu(&#x27;作品操作&#x27;,[[&#x27;files&#x27;,&#x27;文稿目录&#x27;],[&#x27;style&#x27;,&#x27;风格指引&#x27;],[&#x27;history&#x27;,&#x27;版本记录&#x27;],[&#x27;export-package&#x27;,&#x27;导出完整作品包&#x27;],[&#x27;export-md&#x27;,&#x27;导出 Markdown&#x27;],[&#x27;settings&#x27;,&#x27;模型设置&#x27;]]);break;
+case&#x27;files&#x27;:state.tab=&#x27;document&#x27;;go(&#x27;work&#x27;);openDrawer();break;
+case&#x27;style&#x27;:state.docId=book().docs.find(d=&gt;d.id===&#x27;style&#x27;)?.id||book().docs[0].id;state.tab=&#x27;document&#x27;;go(&#x27;work&#x27;);break;
+case&#x27;open-doc&#x27;:state.docId=id;state.tab=&#x27;document&#x27;;go(&#x27;work&#x27;);break;
+case&#x27;edit&#x27;:editorDraft=null;go(&#x27;editor&#x27;);break;
+case&#x27;save&#x27;:{const d=doc();if(editorDraft!==null&amp;&amp;editorDraft!==d.content){book().history.unshift({title:&#x27;手动编辑 · &#x27;+d.title,docId:d.id,before:d.content,version:book().history.length+2,time:&#x27;刚刚&#x27;});d.content=editorDraft}editorDraft=null;state.tab=&#x27;document&#x27;;go(&#x27;work&#x27;);toast(&#x27;文稿已保存到本次演示&#x27;);break}
+case&#x27;editor-more&#x27;:menu(&#x27;文稿操作&#x27;,[[&#x27;history&#x27;,&#x27;查看版本记录&#x27;],[&#x27;cancel-editor&#x27;,&#x27;放弃本次修改&#x27;]]);break;
+case&#x27;cancel-editor&#x27;:editorDraft=null;state.tab=&#x27;document&#x27;;go(&#x27;work&#x27;);break;
+case&#x27;history&#x27;:go(&#x27;history&#x27;);break;
+case&#x27;history-view&#x27;:{const h=book().history[Number(el.dataset.index)];modal(h.title,`&lt;div class=&quot;document&quot;&gt;${markdown(h.before)}&lt;/div&gt;&lt;small&gt;修改前的文稿&lt;/small&gt;`);break}
+case&#x27;history-restore&#x27;:{const h=book().history[Number(el.dataset.index)],d=book().docs.find(d=&gt;d.id===h.docId);const before=d.content;d.content=h.before;book().history.unshift({title:&#x27;恢复文稿&#x27;,before,docId:d.id,version:book().history.length+2,time:&#x27;刚刚&#x27;});state.docId=d.id;state.tab=&#x27;document&#x27;;go(&#x27;work&#x27;);toast(&#x27;已恢复此版本之前的文稿&#x27;);break}
+case&#x27;view-change&#x27;:state.docId=&#x27;chapter&#x27;;state.tab=&#x27;document&#x27;;go(&#x27;work&#x27;);break;
+case&#x27;rollback&#x27;:{const h=book().history.find(h=&gt;h.docId===&#x27;chapter&#x27;);if(h){book().docs.find(d=&gt;d.id===&#x27;chapter&#x27;).content=h.before;sampleMessages[1].change=false;session().messages.forEach(m=&gt;m.change=false);render();toast(&#x27;已回滚第一章修改&#x27;)}break}
+case&#x27;new-chapter&#x27;:case&#x27;new-file&#x27;:modal(action===&#x27;new-chapter&#x27;?&#x27;新建章节&#x27;:&#x27;新建文件&#x27;,`&lt;form data-form=&quot;${action}&quot;&gt;&lt;label&gt;名称&lt;input name=&quot;title&quot; required placeholder=&quot;${action===&#x27;new-chapter&#x27;?&#x27;第二章 · 潮声&#x27;:&#x27;人物小传&#x27;}&quot;&gt;&lt;/label&gt;&lt;button class=&quot;primary cursor-interaction&quot; type=&quot;button&quot; data-action=&quot;form-save&quot;&gt;创建&lt;/button&gt;&lt;/form&gt;`);break;
+case&#x27;sessions&#x27;:openDrawer();break;
+case&#x27;new-session&#x27;:{const s={id:&#x27;s&#x27;+Date.now(),title:&#x27;新会话&#x27;,messages:[],draft:&#x27;&#x27;};book().sessions.push(s);state.sessionId=s.id;editing=false;go(&#x27;work&#x27;);break}
+case&#x27;select-session&#x27;:state.sessionId=id;editing=false;go(&#x27;work&#x27;);break;
+case&#x27;rename-session&#x27;:modal(&#x27;重命名对话&#x27;,`&lt;form data-form=&quot;rename-session&quot;&gt;&lt;label&gt;名称&lt;input name=&quot;title&quot; value=&quot;${esc(session().title)}&quot; required&gt;&lt;/label&gt;&lt;button class=&quot;primary cursor-interaction&quot; type=&quot;button&quot; data-action=&quot;form-save&quot;&gt;保存&lt;/button&gt;&lt;/form&gt;`);break;
+case&#x27;delete-session&#x27;:if(running&amp;&amp;runSession===session()){toast(&#x27;请先停止生成&#x27;);break}book().sessions=book().sessions.filter(s=&gt;s!==session());if(!book().sessions.length)book().sessions.push({id:&#x27;s&#x27;+Date.now(),title:&#x27;新会话&#x27;,messages:[],draft:&#x27;&#x27;});state.sessionId=book().sessions[0].id;editing=false;go(&#x27;work&#x27;);break;
+case&#x27;edit-message&#x27;:{const s=session(),m=s.messages.filter(m=&gt;m.role===&#x27;user&#x27;).at(-1);s.draft=m.text;editing=true;render();$(&#x27;#im-demo-prompt&#x27;).focus();break}
+case&#x27;cancel-edit&#x27;:editing=false;session().draft=&#x27;&#x27;;render();break;
+case&#x27;context&#x27;:menu(&#x27;参考文稿&#x27;,book().docs.map(d=&gt;[&#x27;select-context&#x27;,d.title,d.id]).concat([[&#x27;select-context&#x27;,&#x27;不指定参考文稿&#x27;,&#x27;none&#x27;]]));break;
+case&#x27;select-context&#x27;:state.contextId=id===&#x27;none&#x27;?null:id;go(&#x27;work&#x27;);break;
+case&#x27;choose-model&#x27;:menu(&#x27;选择模型&#x27;,[[&#x27;select-model&#x27;,provider.name+&#x27; · &#x27;+provider.model],[&#x27;settings&#x27;,&#x27;模型与 API 设置&#x27;]]);break;
+case&#x27;select-model&#x27;:closeDialog();toast(&#x27;已选择 &#x27;+provider.name);break;
+case&#x27;provider&#x27;:providerDialog();break;
+case&#x27;preset&#x27;:{const presets={DeepSeek:[&#x27;deepseek-chat&#x27;,&#x27;https://api.deepseek.com/v1&#x27;],Kimi:[&#x27;kimi-k2.5&#x27;,&#x27;https://api.moonshot.cn/v1&#x27;],GLM:[&#x27;glm-4.7&#x27;,&#x27;https://open.bigmodel.cn/api/paas/v4&#x27;],OpenAI:[&#x27;gpt-5&#x27;,&#x27;https://api.openai.com/v1&#x27;],Anthropic:[&#x27;claude-sonnet-4-5&#x27;,&#x27;https://api.anthropic.com&#x27;]};const f=$(&#x27;#im-demo-provider&#x27;);f.elements.name.value=id;f.elements.model.value=presets[id][0];f.elements.url.value=presets[id][1];f.elements.protocol.value=id===&#x27;Anthropic&#x27;?&#x27;Anthropic&#x27;:&#x27;OpenAI 兼容&#x27;;break}
+case&#x27;reset-theme&#x27;:Object.assign(state,{theme:&#x27;dark&#x27;,uiSize:14,chatSize:15,documentSize:16});render();remember();break;
+case&#x27;send&#x27;:send();break;
+case&#x27;stop&#x27;:clearTimeout(runTimer);running=false;runSession.messages.push({role:&#x27;assistant&#x27;,text:&#x27;已停止生成。你可以修改消息后重新发送。&#x27;});render();break;
+case&#x27;export-package&#x27;:case&#x27;export-md&#x27;:closeDialog();toast(&#x27;正式 App 会打开系统保存或分享面板&#x27;);break;
+}
+});
+root.addEventListener(&#x27;submit&#x27;,e=&gt;{e.preventDefault();const f=e.target,data=new FormData(f),title=String(data.get(&#x27;title&#x27;)||&#x27;&#x27;).trim();if(f.id===&#x27;im-demo-provider&#x27;){provider={name:String(data.get(&#x27;name&#x27;)),model:String(data.get(&#x27;model&#x27;)),url:String(data.get(&#x27;url&#x27;)),protocol:String(data.get(&#x27;protocol&#x27;))};closeDialog();render();toast(&#x27;演示配置已更新，未连接模型服务&#x27;);return}if(!title)return;switch(f.dataset.form){case&#x27;new-book&#x27;:{const b=makeBook(&#x27;b&#x27;+Date.now(),title,String(data.get(&#x27;description&#x27;)||&#x27;继续创作&#x27;));b.docs=[{id:&#x27;background&#x27;,title:&#x27;背景设定&#x27;,path:&#x27;background.md&#x27;,content:&#x27;# &#x27;+title+&#x27;\n\n从一个念头开始，慢慢写成自己的世界。&#x27;}];books.push(b);state.bookId=b.id;state.docId=&#x27;background&#x27;;state.sessionId=&#x27;s1&#x27;;state.tab=&#x27;chat&#x27;;go(&#x27;work&#x27;);break}case&#x27;rename-book&#x27;:book().title=title;book().description=String(data.get(&#x27;description&#x27;));go(&#x27;library&#x27;);break;case&#x27;rename-session&#x27;:session().title=title;go(&#x27;work&#x27;);break;case&#x27;new-chapter&#x27;:case&#x27;new-file&#x27;:{const id=&#x27;d&#x27;+Date.now();book().docs.push({id,title,path:(f.dataset.form===&#x27;new-chapter&#x27;?&#x27;chapters/&#x27;:&#x27;&#x27;)+title+&#x27;.md&#x27;,content:&#x27;# &#x27;+title+&#x27;\n\n&#x27;});state.docId=id;editorDraft=null;go(&#x27;editor&#x27;);break}}});
+render();restoreSaved(window.openai?.widgetState);window.addEventListener(&#x27;openai:set_globals&#x27;,e=&gt;restoreSaved(e.detail?.globals?.widgetState));
+})();
+&lt;/script&gt;
+
+&lt;script src=&quot;https://unpkg.com/@floating-ui/core@1.7.3/dist/floating-ui.core.umd.min.js&quot;&gt;&lt;/script&gt;
+&lt;script src=&quot;https://unpkg.com/@floating-ui/dom@1.7.4/dist/floating-ui.dom.umd.min.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  if (window.FloatingUIDOM == null) {
+    return;
+  }
+  const { autoUpdate, computePosition, flip, offset, shift, size } =
+    window.FloatingUIDOM;
+  const tooltipPlacements = new Set([&quot;top&quot;, &quot;right&quot;, &quot;bottom&quot;, &quot;left&quot;]);
+  const tooltipId = `codex-visualization-tooltip-${
+    window.crypto?.randomUUID?.() ?? Date.now().toString(36)
+  }`;
+  const tooltipGap = 5;
+  const hoverDelay = 700;
+  const skipDelay = 300;
+  let activeTrigger = null;
+  let pendingTrigger = null;
+  let tooltip = null;
+  let openTimeout = null;
+  let autoUpdateCleanup = null;
+  let positionRequest = 0;
+  let skipDelayUntil = 0;
+  let lastPointerWasTouch = false;
+  let pinnedByTouch = false;
+
+  const getTrigger = (event) =&gt; {
+    for (const target of event.composedPath()) {
+      if (target?.nodeType === Node.ELEMENT_NODE) {
+        const trigger = target.closest(&quot;[data-tooltip]&quot;);
+        if (trigger) return trigger;
+      }
+    }
+    return null;
+  };
+  const containsTarget = (trigger, target) =&gt;
+    target?.nodeType != null &amp;&amp; trigger.contains(target);
+  const getContent = (trigger) =&gt;
+    trigger.getAttribute(&quot;data-tooltip&quot;)?.trim() ?? &quot;&quot;;
+  const getPlacement = (trigger) =&gt; {
+    const placement = trigger.getAttribute(&quot;data-tooltip-placement&quot;);
+    return tooltipPlacements.has(placement) ? placement : &quot;top&quot;;
+  };
+  const getTooltip = () =&gt; {
+    if (tooltip == null) {
+      tooltip = document.createElement(&quot;div&quot;);
+      tooltip.id = tooltipId;
+      tooltip.className = &quot;tooltip&quot;;
+      tooltip.setAttribute(&quot;role&quot;, &quot;tooltip&quot;);
+    }
+    return tooltip;
+  };
+  const setDescribedBy = (trigger, described) =&gt; {
+    const ids = new Set(
+      (trigger.getAttribute(&quot;aria-describedby&quot;) ?? &quot;&quot;)
+        .split(/\s+/)
+        .filter(Boolean),
+    );
+    if (described) {
+      ids.add(tooltipId);
+    } else {
+      ids.delete(tooltipId);
+    }
+    if (ids.size === 0) {
+      trigger.removeAttribute(&quot;aria-describedby&quot;);
+    } else {
+      trigger.setAttribute(&quot;aria-describedby&quot;, [...ids].join(&quot; &quot;));
+    }
+  };
+  const clearOpenTimeout = () =&gt; {
+    if (openTimeout != null) {
+      window.clearTimeout(openTimeout);
+      openTimeout = null;
+    }
+    pendingTrigger = null;
+  };
+  const closeTooltip = (activateSkipDelay = true) =&gt; {
+    clearOpenTimeout();
+    pinnedByTouch = false;
+    positionRequest += 1;
+    autoUpdateCleanup?.();
+    autoUpdateCleanup = null;
+    if (activeTrigger == null) {
+      return;
+    }
+    setDescribedBy(activeTrigger, false);
+    activeTrigger = null;
+    tooltip?.remove();
+    if (activateSkipDelay) {
+      skipDelayUntil = Date.now() + skipDelay;
+    }
+  };
+  const updatePosition = (trigger, floating) =&gt; {
+    const request = ++positionRequest;
+    void computePosition(trigger, floating, {
+      middleware: [
+        offset(tooltipGap),
+        flip({ padding: tooltipGap }),
+        shift({ padding: tooltipGap }),
+        size({
+          padding: tooltipGap,
+          apply({ availableHeight, availableWidth, elements }) {
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-width&quot;,
+              `${Math.max(0, availableWidth)}px`,
+            );
+            elements.floating.style.setProperty(
+              &quot;--tooltip-available-height&quot;,
+              `${Math.max(0, availableHeight)}px`,
+            );
+          },
+        }),
+      ],
+      placement: getPlacement(trigger),
+      strategy: &quot;fixed&quot;,
+    })
+      .then(({ x, y }) =&gt; {
+        if (activeTrigger !== trigger || request !== positionRequest) {
+          return;
+        }
+        const scale = window.devicePixelRatio || 1;
+        floating.style.transform = `translate(${Math.round(x * scale) / scale}px, ${Math.round(y * scale) / scale}px)`;
+        floating.style.visibility = &quot;visible&quot;;
+      })
+      .catch(() =&gt; {
+        if (activeTrigger === trigger &amp;&amp; request === positionRequest) {
+          closeTooltip(false);
+        }
+      });
+  };
+  const openTooltip = (trigger) =&gt; {
+    const content = getContent(trigger);
+    if (!trigger.isConnected || content.length === 0) {
+      return;
+    }
+    clearOpenTimeout();
+    if (activeTrigger === trigger) {
+      return;
+    }
+    closeTooltip();
+    const floating = getTooltip();
+    floating.textContent = content;
+    floating.style.visibility = &quot;hidden&quot;;
+    floating.style.transform = &quot;translate(0, 0)&quot;;
+    document.body.appendChild(floating);
+    activeTrigger = trigger;
+    setDescribedBy(trigger, true);
+    autoUpdateCleanup = autoUpdate(trigger, floating, () =&gt; {
+      updatePosition(trigger, floating);
+    });
+  };
+  const requestOpen = (trigger, immediate = false) =&gt; {
+    if (
+      getContent(trigger).length === 0 ||
+      activeTrigger === trigger ||
+      pendingTrigger === trigger
+    ) {
+      return;
+    }
+    clearOpenTimeout();
+    pendingTrigger = trigger;
+    const delay =
+      immediate || activeTrigger != null || Date.now() &lt; skipDelayUntil
+        ? 0
+        : hoverDelay;
+    if (delay === 0) {
+      openTooltip(trigger);
+      return;
+    }
+    openTimeout = window.setTimeout(() =&gt; {
+      openTimeout = null;
+      pendingTrigger = null;
+      openTooltip(trigger);
+    }, delay);
+  };
+  const handlePointerOpen = (event) =&gt; {
+    if (event.pointerType === &quot;touch&quot;) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    requestOpen(trigger);
+  };
+  const handlePointer = (event) =&gt; {
+    lastPointerWasTouch =
+      event.type === &quot;pointerdown&quot; &amp;&amp; event.pointerType === &quot;touch&quot;;
+  };
+  const handleTouchClick = (event) =&gt; {
+    const isTouch = event.pointerType === &quot;touch&quot; || lastPointerWasTouch;
+    lastPointerWasTouch = false;
+    if (!isTouch || event.detail === 0) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (
+      trigger == null ||
+      !trigger.isConnected ||
+      getContent(trigger).length === 0 ||
+      (pinnedByTouch &amp;&amp; activeTrigger === trigger)
+    ) {
+      if (pinnedByTouch) {
+        closeTooltip();
+      }
+      return;
+    }
+    openTooltip(trigger);
+    pinnedByTouch = activeTrigger === trigger;
+    window.setTimeout(() =&gt; {
+      if (activeTrigger === trigger &amp;&amp; !trigger.isConnected) {
+        closeTooltip(false);
+      }
+    }, 0);
+  };
+  const handleLeave = (event) =&gt; {
+    if (pinnedByTouch) {
+      return;
+    }
+    const trigger = getTrigger(event);
+    if (trigger == null || containsTarget(trigger, event.relatedTarget)) {
+      return;
+    }
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handleFocusIn = (event) =&gt; {
+    const trigger = getTrigger(event);
+    if (trigger?.matches(&quot;:focus-visible&quot;)) {
+      requestOpen(trigger, true);
+    }
+  };
+  const handleKeyDown = (event) =&gt; {
+    if (event.key === &quot;Escape&quot;) {
+      closeTooltip();
+    }
+  };
+  const handleContextMenu = (event) =&gt; {
+    lastPointerWasTouch = false;
+    const trigger = getTrigger(event);
+    if (activeTrigger === trigger || pendingTrigger === trigger) {
+      closeTooltip();
+    }
+  };
+  const handlers = {
+    pointerover: handlePointerOpen,
+    pointerdown: handlePointer,
+    pointercancel: handlePointer,
+    click: handleTouchClick,
+    pointerout: handleLeave,
+    focusin: handleFocusIn,
+    focusout: handleLeave,
+    keydown: handleKeyDown,
+    contextmenu: handleContextMenu,
+  };
+  const roots = new Map();
+  const handledEvents = new WeakSet();
+  const handleEvent = (event) =&gt; {
+    if (handledEvents.has(event)) return;
+    handledEvents.add(event);
+    handlers[event.type](event);
+  };
+  const discoverRoots = (node) =&gt; {
+    if (node.shadowRoot) listen(node.shadowRoot);
+    for (const element of node.querySelectorAll(&quot;*&quot;)) {
+      if (element.shadowRoot) listen(element.shadowRoot);
+    }
+  };
+  const listen = (root) =&gt; {
+    if (roots.has(root)) return;
+    for (const type of Object.keys(handlers)) root.addEventListener(type, handleEvent);
+    const observer = new window.MutationObserver((records) =&gt; {
+      for (const { addedNodes } of records) {
+        for (const node of addedNodes) {
+          if (node.nodeType === Node.ELEMENT_NODE) discoverRoots(node);
+        }
+      }
+      for (const [root, cleanup] of roots) {
+        if (root.host &amp;&amp; !root.host.isConnected) {
+          cleanup();
+          roots.delete(root);
+        }
+      }
+      if (activeTrigger &amp;&amp; !activeTrigger.isConnected) closeTooltip(false);
+    });
+    observer.observe(root, { childList: true, subtree: true });
+    roots.set(root, () =&gt; {
+      observer.disconnect();
+      for (const type of Object.keys(handlers)) root.removeEventListener(type, handleEvent);
+    });
+    discoverRoots(root);
+  };
+  const destroy = () =&gt; {
+    closeTooltip(false);
+    lastPointerWasTouch = false;
+    for (const cleanup of roots.values()) cleanup();
+    roots.clear();
+    tooltip = null;
+  };
+
+  // Events between children of one shadow root never reach the document.
+  listen(document);
+  window.addEventListener(&quot;pagehide&quot;, destroy, { once: true });
+})();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-tabs&quot;&gt;
+(() =&gt; {
+  const selector = &#x27;.nav[role=&quot;tablist&quot;] [role=&quot;tab&quot;]&#x27;;
+  const disabled = &#x27;:disabled,[aria-disabled=&quot;true&quot;]&#x27;;
+  const selectTab = (selected) =&gt; {
+    const panelId = selected.getAttribute(&quot;aria-controls&quot;);
+    for (const tab of selected.closest(&#x27;[role=&quot;tablist&quot;]&#x27;).querySelectorAll(&#x27;[role=&quot;tab&quot;]&#x27;)) {
+      const active = tab === selected;
+      tab.classList.toggle(&quot;active&quot;, active);
+      tab.setAttribute(&quot;aria-selected&quot;, String(active));
+      const id = tab.getAttribute(&quot;aria-controls&quot;);
+      const panel = id &amp;&amp; document.getElementById(id);
+      if (panel != null) {
+        panel.hidden = id !== panelId;
+        if (!panel.hidden &amp;&amp; selected.id) {
+          panel.setAttribute(&quot;aria-labelledby&quot;, selected.id);
+        }
+      }
+    }
+  };
+  const interact = (event) =&gt; {
+    const tab = event.target?.closest?.(selector);
+    if (event.defaultPrevented || tab == null || tab.matches(disabled)) {
+      return;
+    }
+    if (event.type === &quot;click&quot;) {
+      selectTab(tab);
+      return;
+    }
+    const tabs = Array.from(
+      tab.closest(&#x27;[role=&quot;tablist&quot;]&#x27;).querySelectorAll(&#x27;[role=&quot;tab&quot;]&#x27;),
+    ).filter((candidate) =&gt; !candidate.matches(disabled));
+    const current = tabs.indexOf(tab);
+    let next;
+    if (event.key === &quot;ArrowRight&quot; || event.key === &quot;ArrowDown&quot;) {
+      next = (current + 1) % tabs.length;
+    } else if (event.key === &quot;ArrowLeft&quot; || event.key === &quot;ArrowUp&quot;) {
+      next = (current + tabs.length - 1) % tabs.length;
+    } else if (event.key === &quot;Home&quot;) {
+      next = 0;
+    } else if (event.key === &quot;End&quot;) {
+      next = tabs.length - 1;
+    } else {
+      return;
+    }
+    event.preventDefault();
+    tabs[next].focus();
+    selectTab(tabs[next]);
+  };
+
+  for (const list of document.querySelectorAll(&#x27;.nav[role=&quot;tablist&quot;]&#x27;)) {
+    const selected =
+      list.querySelector(&#x27;[role=&quot;tab&quot;][aria-selected=&quot;true&quot;]&#x27;) ??
+      list.querySelector(&#x27;[role=&quot;tab&quot;].active&#x27;) ??
+      list.querySelector(&#x27;[role=&quot;tab&quot;]&#x27;);
+    if (selected != null) {
+      selectTab(selected);
+    }
+  }
+  document.addEventListener(&quot;click&quot;, interact);
+  document.addEventListener(&quot;keydown&quot;, interact);
+  window.addEventListener(&quot;pagehide&quot;, () =&gt; {
+    document.removeEventListener(&quot;click&quot;, interact);
+    document.removeEventListener(&quot;keydown&quot;, interact);
+  }, { once: true });
+})();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-carousel&quot;&gt;
+  (() =&gt; {
+    for (const root of document.querySelectorAll(&quot;.viz-carousel&quot;)) {
+      const panels = Array.from(
+        root.querySelectorAll(&quot;:scope &gt; [data-variant]&quot;),
+      );
+      if (panels.length === 0) {
+        continue;
+      }
+      root.setAttribute(&quot;role&quot;, &quot;group&quot;);
+      panels.forEach((panel, index) =&gt; {
+        panel.hidden = index !== 0;
+        panel.setAttribute(&quot;role&quot;, &quot;group&quot;);
+        if (!panel.hasAttribute(&quot;aria-label&quot;)) {
+          panel.setAttribute(&quot;aria-label&quot;, panel.dataset.variant);
+        }
+      });
+      root.dataset.activeVariant = panels[0].dataset.variant;
+      if (panels.length === 1) {
+        continue;
+      }
+
+      const controls = document.createElement(&quot;div&quot;);
+      controls.className = &quot;viz-carousel-controls&quot;;
+      // Portable copy of the settings dropdown&#x27;s legacy glyph; no 14px icon-package preset matches it.
+      // https://github.com/openai/openai/blob/master/codex/codex-apps/webview/src/icons/chevron.svg
+      controls.innerHTML = `
+      &lt;button type=&quot;button&quot; class=&quot;viz-carousel-previous cursor-interaction&quot;&gt;&lt;i data-lucide=&quot;chevron-left&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/button&gt;
+      &lt;details class=&quot;viz-carousel-picker&quot;&gt;
+        &lt;summary class=&quot;cursor-interaction&quot;&gt;
+          &lt;span class=&quot;viz-carousel-count tabular-nums&quot;&gt;&lt;/span&gt;
+          &lt;span class=&quot;viz-carousel-name&quot;&gt;&lt;/span&gt;
+          &lt;svg class=&quot;viz-carousel-caret&quot; width=&quot;14&quot; height=&quot;14&quot; viewBox=&quot;0 0 20 21&quot; fill=&quot;none&quot; aria-hidden=&quot;true&quot; focusable=&quot;false&quot;&gt;
+            &lt;path d=&quot;M15.2793 7.71101C15.539 7.45131 15.961 7.45131 16.2207 7.71101C16.4804 7.97071 16.4804 8.39272 16.2207 8.65242L10.4707 14.4024C10.211 14.6621 9.78902 14.6621 9.52932 14.4024L3.77932 8.65242L3.69436 8.54792C3.52385 8.28979 3.55205 7.93828 3.77932 7.71101C4.00659 7.48374 4.3581 7.45554 4.61623 7.62605L4.72073 7.71101L10 12.9903L15.2793 7.71101Z&quot; fill=&quot;currentColor&quot; stroke=&quot;currentColor&quot; stroke-width=&quot;0.6&quot; /&gt;
+          &lt;/svg&gt;
+        &lt;/summary&gt;
+        &lt;div class=&quot;viz-carousel-options&quot;&gt;&lt;/div&gt;
+      &lt;/details&gt;
+      &lt;button type=&quot;button&quot; class=&quot;viz-carousel-next cursor-interaction&quot;&gt;&lt;i data-lucide=&quot;chevron-right&quot; aria-hidden=&quot;true&quot;&gt;&lt;/i&gt;&lt;/button&gt;`;
+      const previous = controls.querySelector(&quot;.viz-carousel-previous&quot;);
+      const next = controls.querySelector(&quot;.viz-carousel-next&quot;);
+      const picker = controls.querySelector(&quot;.viz-carousel-picker&quot;);
+      const summary = picker.querySelector(&quot;summary&quot;);
+      const count = controls.querySelector(&quot;.viz-carousel-count&quot;);
+      const name = controls.querySelector(&quot;.viz-carousel-name&quot;);
+      const options = controls.querySelector(&quot;.viz-carousel-options&quot;);
+      const status = document.createElement(&quot;span&quot;);
+      status.className = &quot;sr-only&quot;;
+      status.setAttribute(&quot;role&quot;, &quot;status&quot;);
+      status.setAttribute(&quot;aria-live&quot;, &quot;polite&quot;);
+      status.setAttribute(&quot;aria-atomic&quot;, &quot;true&quot;);
+      previous.setAttribute(
+        &quot;aria-label&quot;,
+        root.dataset.previousLabel ?? &quot;Previous variant&quot;,
+      );
+      next.setAttribute(&quot;aria-label&quot;, root.dataset.nextLabel ?? &quot;Next variant&quot;);
+
+      let active = 0;
+      let mousePointerId = null;
+      let summaryPointerHandled = false;
+      summary.addEventListener(&quot;pointerdown&quot;, (event) =&gt; {
+        summaryPointerHandled =
+          event.pointerType === &quot;mouse&quot; &amp;&amp; event.button === 0 &amp;&amp; !event.ctrlKey;
+        if (!summaryPointerHandled) {
+          return;
+        }
+        event.preventDefault();
+        summary.focus({ preventScroll: true });
+        picker.open = !picker.open;
+        mousePointerId = picker.open ? event.pointerId : null;
+      });
+      summary.addEventListener(&quot;click&quot;, (event) =&gt; {
+        if (summaryPointerHandled &amp;&amp; event.detail &gt; 0) {
+          event.preventDefault();
+        }
+      });
+      const choices = panels.map((panel, index) =&gt; {
+        const choice = document.createElement(&quot;button&quot;);
+        choice.type = &quot;button&quot;;
+        choice.className = &quot;cursor-interaction&quot;;
+        choice.textContent = panel.dataset.variant;
+        choice.addEventListener(&quot;click&quot;, () =&gt; {
+          select(index);
+          summary.focus();
+        });
+        choice.addEventListener(&quot;pointerup&quot;, (event) =&gt; {
+          if (
+            picker.open &amp;&amp;
+            event.pointerType === &quot;mouse&quot; &amp;&amp;
+            event.button === 0 &amp;&amp;
+            event.pointerId === mousePointerId
+          ) {
+            choice.click();
+          }
+        });
+        options.appendChild(choice);
+        return choice;
+      });
+      const select = (index) =&gt; {
+        const changed = active !== index;
+        active = index;
+        panels.forEach((panel, position) =&gt; {
+          panel.hidden = position !== active;
+          choices[position].setAttribute(
+            &quot;aria-current&quot;,
+            String(position === active),
+          );
+        });
+        root.dataset.activeVariant = panels[active].dataset.variant;
+        count.textContent = `${active + 1} / ${panels.length}`;
+        name.textContent = panels[active].dataset.variant;
+        picker.open = false;
+        mousePointerId = null;
+        if (changed) {
+          status.textContent = `${count.textContent}: ${name.textContent}`;
+        }
+      };
+      previous.addEventListener(&quot;click&quot;, () =&gt;
+        select((active + panels.length - 1) % panels.length),
+      );
+      next.addEventListener(&quot;click&quot;, () =&gt;
+        select((active + 1) % panels.length),
+      );
+      picker.addEventListener(&quot;keydown&quot;, (event) =&gt; {
+        if (event.key === &quot;Escape&quot; &amp;&amp; picker.open) {
+          event.preventDefault();
+          picker.open = false;
+          mousePointerId = null;
+          summary.focus();
+          return;
+        }
+        if (event.altKey || event.ctrlKey || event.metaKey) {
+          return;
+        }
+        const index = choices.indexOf(document.activeElement);
+        let nextIndex;
+        if (event.key === &quot;ArrowDown&quot;) {
+          nextIndex = index &lt; 0 ? active : (index + 1) % choices.length;
+        } else if (event.key === &quot;ArrowUp&quot;) {
+          nextIndex = index &lt; 0 ? active : (index + choices.length - 1) % choices.length;
+        } else if (picker.open &amp;&amp; event.key === &quot;Home&quot;) {
+          nextIndex = 0;
+        } else if (picker.open &amp;&amp; event.key === &quot;End&quot;) {
+          nextIndex = choices.length - 1;
+        } else {
+          return;
+        }
+        event.preventDefault();
+        picker.open = true;
+        choices[nextIndex].focus();
+      });
+      picker.addEventListener(&quot;focusout&quot;, (event) =&gt; {
+        if (!picker.contains(event.relatedTarget)) {
+          picker.open = false;
+          mousePointerId = null;
+        }
+      });
+      const dismiss = (event) =&gt; {
+        if (!summary.contains(event.target)) {
+          mousePointerId = null;
+        }
+        if (!picker.contains(event.target)) {
+          picker.open = false;
+        }
+      };
+      const endPointerSelection = () =&gt; {
+        mousePointerId = null;
+      };
+      const sizePicker = () =&gt; {
+        root.style.setProperty(
+          &quot;--viz-carousel-picker-height&quot;,
+          `${picker.open ? options.offsetHeight : 0}px`,
+        );
+      };
+      picker.addEventListener(&quot;toggle&quot;, sizePicker);
+      window.addEventListener(&quot;resize&quot;, sizePicker);
+      document.addEventListener(&quot;pointerdown&quot;, dismiss);
+      document.addEventListener(&quot;pointerup&quot;, endPointerSelection);
+      document.addEventListener(&quot;pointercancel&quot;, endPointerSelection);
+      window.addEventListener(&quot;blur&quot;, endPointerSelection);
+      window.addEventListener(
+        &quot;pagehide&quot;,
+        () =&gt; {
+          document.removeEventListener(&quot;pointerdown&quot;, dismiss);
+          document.removeEventListener(&quot;pointerup&quot;, endPointerSelection);
+          document.removeEventListener(&quot;pointercancel&quot;, endPointerSelection);
+          window.removeEventListener(&quot;blur&quot;, endPointerSelection);
+          window.removeEventListener(&quot;resize&quot;, sizePicker);
+        },
+        { once: true },
+      );
+      root.append(controls, status);
+      select(0);
+    }
+  })();
+&lt;/script&gt;
+&lt;script id=&quot;codex-visualization-lucide&quot; async src=&quot;https://unpkg.com/lucide@1.17.0/dist/umd/lucide.js&quot;&gt;&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {
+  const initialize = () =&gt; {
+    globalThis.lucide?.createIcons({ attrs: { width: 16, height: 16 } });
+  };
+  if (globalThis.lucide != null) {
+    initialize();
+    return;
+  }
+  document
+    .getElementById(&quot;codex-visualization-lucide&quot;)
+    ?.addEventListener(&quot;load&quot;, initialize, { once: true });
+})();
+&lt;/script&gt;
+
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+<script>(() => {
+  const frame = document.getElementById("codex-visualization");
+  if (!(frame instanceof HTMLIFrameElement)) {
+    return;
+  }
+  let viewportHeight = globalThis.innerHeight;
+  const storageKey = `codex:visualization-widget-state-v2:${JSON.stringify([
+    globalThis.location.pathname,
+    globalThis.location.search,
+  ])}`;
+  const parseState = (serializedState) => {
+    if (
+      typeof serializedState !== "string" ||
+      new TextEncoder().encode(serializedState).length > 16 * 1024
+    ) {
+      throw new TypeError(
+        "Widget state must be a JSON object of at most 16 KiB",
+      );
+    }
+    /** @type {unknown} */
+    const state = JSON.parse(serializedState);
+    if (
+      state == null ||
+      typeof state !== "object" ||
+      Array.isArray(state) ||
+      ("imageIds" in state &&
+        (!Array.isArray(state.imageIds) || state.imageIds.length > 0))
+    ) {
+      throw new TypeError("Widget state must be a JSON object");
+    }
+    const storedState = { modelContent: null, privateContent: null, ...state };
+    const canonicalState = JSON.stringify(
+      storedState,
+      (_key, /** @type {unknown} */ value) => {
+        if (typeof value === "number" && !Number.isFinite(value)) {
+          throw new TypeError("Widget state must contain finite numbers");
+        }
+        return value;
+      },
+    );
+    if (new TextEncoder().encode(canonicalState).length > 16 * 1024) {
+      throw new TypeError(
+        "Widget state must be a JSON object of at most 16 KiB",
+      );
+    }
+    return storedState;
+  };
+  let storage = null;
+  let state = null;
+  try {
+    const localStorage = globalThis.localStorage;
+    const probeKey = `${storageKey}:probe`;
+    localStorage.setItem(probeKey, "1");
+    localStorage.removeItem(probeKey);
+    storage = localStorage;
+    const savedState = storage.getItem(storageKey);
+    if (savedState != null) {
+      try {
+        state = parseState(savedState);
+      } catch {
+        // Invalid saved state does not disable future writes.
+      }
+    }
+  } catch {
+    storage = null;
+  }
+  const initialGlobals = {
+    widgetState: state,
+    statePersistence: storage == null ? "none" : "local",
+  };
+
+  const channel = new MessageChannel();
+  channel.port1.addEventListener("message", (event) => {
+    const data = event.data;
+    if (typeof data !== "object" || data == null) {
+      return;
+    }
+    if (data.type === "widget-state-write") {
+      if (!Number.isSafeInteger(data.id) || data.id <= 0) {
+        return;
+      }
+      let ok = false;
+      try {
+        if (storage != null) {
+          const state = parseState(data.state);
+          storage.setItem(storageKey, JSON.stringify(state));
+          ok = true;
+        }
+      } catch {
+        // Storage denial, quota limits, and invalid state return a failed receipt.
+      }
+      channel.port1.postMessage({
+        type: "widget-state-result",
+        id: data.id,
+        ok,
+      });
+      return;
+    }
+    if (data.type === "height") {
+      const height = data.height;
+      if (
+        typeof height === "number" &&
+        Number.isFinite(height) &&
+        height >= 0 &&
+        height <= 10_000
+      ) {
+        frame.style.height = Math.ceil(height) + "px";
+      }
+      return;
+    }
+    if (data.type === "scroll-to") {
+      const top = data.top;
+      if (
+        typeof top === "number" &&
+        Number.isFinite(top) &&
+        top >= 0 &&
+        globalThis.navigator.userActivation?.isActive === true
+      ) {
+        globalThis.scrollTo({
+          top: Math.ceil(
+            globalThis.scrollY + frame.getBoundingClientRect().top + top,
+          ),
+        });
+      }
+      return;
+    }
+    if (data.type === "open-external") {
+      const rawHref = data.href;
+      if (typeof rawHref !== "string") {
+        return;
+      }
+      let href;
+      try {
+        const url = new URL(rawHref, document.baseURI);
+        if (url.protocol !== "https:") {
+          return;
+        }
+        href = url.href;
+      } catch {
+        return;
+      }
+      if (globalThis.navigator.userActivation?.isActive === true) {
+        const anchor = document.createElement("a");
+        anchor.href = href;
+        anchor.rel = "noopener noreferrer";
+        anchor.target = "_blank";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+      }
+      return;
+    }
+    if (data.type === "follow-up") {
+      const prompt = data.prompt;
+      if (
+        typeof prompt !== "string" ||
+        globalThis.navigator.userActivation?.isActive !== true
+      ) {
+        return;
+      }
+      const title = data.title;
+      globalThis.prompt(typeof title === "string" ? title : prompt, prompt);
+    }
+  });
+  channel.port1.start();
+  const srcdoc = frame.dataset.srcdoc;
+  if (srcdoc == null) {
+    return;
+  }
+  globalThis.addEventListener("resize", () => {
+    const height = Number.parseFloat(frame.style.height);
+    if (!Number.isFinite(height) || height <= viewportHeight) {
+      frame.style.removeProperty("height");
+    }
+    viewportHeight = globalThis.innerHeight;
+    channel.port1.postMessage({ type: "measure" });
+  });
+  frame.addEventListener(
+    "load",
+    () => {
+      frame.contentWindow?.postMessage(
+        { type: "codex-visualization-initialize" },
+        "*",
+        [channel.port2],
+      );
+    },
+    { once: true },
+  );
+  // Match the trusted bootstrap element, not the same text in an authored title.
+  frame.srcdoc = srcdoc.replace(
+    '<script type="application/json" id="codex-visualization-widget-state">__CODEX_VISUALIZATION_WIDGET_STATE__<\/script>',
+    () =>
+      '<script type="application/json" id="codex-visualization-widget-state">' +
+      JSON.stringify(initialGlobals).replaceAll("<", "\\u003c") +
+      "<\/script>",
+  );
+  delete frame.dataset.srcdoc;
+})();
+</script>
+</body>
+</html>

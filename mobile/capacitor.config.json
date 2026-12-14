@@ -1,0 +1,9 @@
+{
+  "appId": "studio.imagine.mobile",
+  "appName": "Imagine",
+  "webDir": "www",
+  "backgroundColor": "#171a1a",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false },
+  "plugins": { "Keyboard": { "resize": "native", "resizeOnFullScreen": true } }
+}
